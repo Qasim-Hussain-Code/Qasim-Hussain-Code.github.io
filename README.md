@@ -54,7 +54,7 @@ data/profile.json              repository and dataset counts, the download total
                                and the date the page itself last changed
 data/series.json               the daily writing series, edited by hand
 scripts/refresh.mjs            the refresh job
-.github/workflows/refresh.yml  asks for the job every two hours
+.github/workflows/refresh.yml  asks for the job every hour, at 17 minutes past
 googlede091e7bcb349de5.html    proves to Google Search Console that the site is his; keep it as
                                downloaded, or the site's verification lapses
 LICENSE                        all rights reserved

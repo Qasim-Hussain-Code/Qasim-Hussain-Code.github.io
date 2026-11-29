@@ -698,7 +698,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 </div>
 
 <div class="z-flow z-quiet" aria-hidden="true"><div class="z-track"><span>Virology</span><span>Viral genomics</span><span>Comparative genomics</span><span>Pangenomics</span><span>Microbiome science</span><span>Vaccine technology</span><span>Machine learning for biology</span><span>Cell culture</span><span>Virus culture and titration</span><span>RT-qPCR</span><span>Western blotting</span><span>Confocal microscopy</span><span>Cryosectioning</span><span>Murine and avian models</span><span>Whole genome sequencing</span><span>Single cell RNA sequencing</span><span>Spatial transcriptomics</span><span>Shotgun metagenomics</span><span>Pangenomics</span><span>Molecular docking</span><span>Molecular dynamics simulation</span><span>Virtual screening</span><span>Protein structure prediction</span><span><em>De novo</em> protein design</span><span>Machine learning</span><span>Python</span><span>R</span><span>Bash</span><span>SQL</span><span>nf-core and Snakemake</span><span>Git</span><span>Streamlit and React interfaces</span><span>Virology</span><span>Viral genomics</span><span>Comparative genomics</span><span>Pangenomics</span><span>Microbiome science</span><span>Vaccine technology</span><span>Machine learning for biology</span><span>Cell culture</span><span>Virus culture and titration</span><span>RT-qPCR</span><span>Western blotting</span><span>Confocal microscopy</span><span>Cryosectioning</span><span>Murine and avian models</span><span>Whole genome sequencing</span><span>Single cell RNA sequencing</span><span>Spatial transcriptomics</span><span>Shotgun metagenomics</span><span>Pangenomics</span><span>Molecular docking</span><span>Molecular dynamics simulation</span><span>Virtual screening</span><span>Protein structure prediction</span><span><em>De novo</em> protein design</span><span>Machine learning</span><span>Python</span><span>R</span><span>Bash</span><span>SQL</span><span>nf-core and Snakemake</span><span>Git</span><span>Streamlit and React interfaces</span></div></div>
-<div class="wrap"><div class="x-stats x-st-border y-four"><div class="x-stat"><b id="fRepos">89</b><span>public repositories on GitHub</span></div><div class="x-stat"><b id="fData">19</b><span>curated datasets on Hugging Face</span></div><div class="x-stat"><b id="fDay">70</b><span id="fDayK">consecutive days of Machine Learning for Biology</span></div><div class="x-stat"><b id="fDay2">70</b><span id="fDay2K">consecutive days of Immunology for Everybody</span></div></div></div>
+<div class="wrap"><div class="x-stats x-st-border y-four"><div class="x-stat"><b id="fRepos">93</b><span>public repositories on GitHub</span></div><div class="x-stat"><b id="fData">19</b><span>curated datasets on Hugging Face</span></div><div class="x-stat"><b id="fDay">70</b><span id="fDayK">consecutive days of Machine Learning for Biology</span></div><div class="x-stat"><b id="fDay2">70</b><span id="fDay2K">consecutive days of Immunology for Everybody</span></div></div></div>
 <section id="about">
   <div class="wrap">
     <div class="head">
@@ -1348,8 +1348,6 @@ var REPOS=[
 ];
 var COL={},NAME={};
 GROUPS.forEach(function(g){COL[g.id]=g.c;NAME[g.id]=g.name;});
-/* the pipelines figure counts the index from the start; the live GitHub list replaces it when it arrives */
-(function(){var F=document.getElementById('fRepos');if(F)F.textContent=REPOS.length;})();
 NAME.other='Other';COL.other='var(--faint)';
 function sizeOf(id){return REPOS.filter(function(r){return r[1]===id;}).length;}
 
@@ -1398,7 +1396,6 @@ function sizeOf(id){return REPOS.filter(function(r){return r[1]===id;}).length;}
     REPOS=list.filter(function(x){return !x.fork&&!x.archived&&!/\.github\.io$/i.test(x.name)&&x.name.toLowerCase()!==CONFIG.githubUser.toLowerCase()&&x.name.toLowerCase()!=='machine-learning-for-biology';}).map(function(x){return [x.name,fam[x.name.toLowerCase()]||'other'];});
     drawChips();draw();
     var P=document.getElementById('sum-code');if(P)P.textContent=REPOS.length;
-    var F=document.getElementById('fRepos');if(F)F.textContent=REPOS.length;
     if(window.paintRepoRows)window.paintRepoRows();
   }).catch(function(){});
 })();
@@ -1631,9 +1628,10 @@ fetch('data/series.json').then(function(r){return r.ok?r.json():null;}).then(fun
    written by the nightly job to data/profile.json are used instead. */
 (function(){
   function set(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
-  /* GitHub's total includes this site's own repository, so it feeds only the
-     published count; the repository figures count the index (REPOS) */
-  function repos(n){set('ghCount',n);}
+  /* GitHub's own total of public repositories is the figure in the opening; the
+     Repositories section lists the analyses alone (REPOS), without this site,
+     the profile README and the book */
+  function repos(n){set('ghCount',n);set('fRepos',n);}
   function data(n,top){
     set('hfCount',n);set('fData',n);var s=document.getElementById('sum-data');if(s)s.textContent=n;
     if(top&&top.length>=5)drawData(top);

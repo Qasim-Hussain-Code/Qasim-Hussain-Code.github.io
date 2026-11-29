@@ -936,6 +936,26 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 
       <article class="entry">
         <div>
+          <h3>One position in <em>gyrA</em> predicts ciprofloxacin resistance in <em>Campylobacter</em></h3>
+          <p class="meta">campylobacter_amr_phenotype_prediction<br>Python, logistic regression against a one-feature rule</p>
+        </div>
+        <div class="qm">
+          <p><b>Question.</b> Testing <em>Campylobacter</em> against a drug on the plate takes days, because the
+            organism grows slowly; sequencing takes one. Can the genome answer the question the plate answers?</p>
+          <p><b>Method.</b> Ciprofloxacin acts on DNA gyrase, so one rule was fixed in advance: an isolate is called
+            resistant if <em>gyrA</em> carries a substitution at position 86. The rule was set against a logistic
+            regression on every gene and mutation AMRFinderPlus reported, across 3,984 isolates from NCBI Pathogen
+            Detection, 824 of them resistant. Cross-validation was grouped by SNP cluster to keep related isolates
+            together.</p>
+          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/campylobacter_amr_phenotype_prediction/blob/0e2b3df4c5878603cb278f069e6507b5238d220e/README.md">99.67 per cent</a></span> <span class="l">accuracy
+            for that one rule, with 13 errors among 3,984 isolates. The model using all 84 gene entries reached 99.57
+            per cent and did not beat it.</span></p>
+          <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/campylobacter_amr_phenotype_prediction">Repository</a><a class="small" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html">Chapter 1 of the book</a></p>
+        </div>
+      </article>
+
+      <article class="entry">
+        <div>
           <h3>Ranking colorectal cancer risk beyond tumour stage</h3>
           <p class="meta">cancer_survival_ml_pipeline<br>Python, gradient boosting against a Cox baseline</p>
         </div>
@@ -983,26 +1003,6 @@ main > section:nth-of-type(odd){background:var(--sunken)}
           <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/nf-core-viralrecon-influenza/blob/4aab7ca35c4cdc70b1b22aac9e9a64f2f0a24b63/README.md">48 variants, Ts/Tv 7.8</a></span> <span class="l">consistent with the
             transition bias of an RNA-dependent RNA polymerase.</span></p>
           <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/nf-core-viralrecon-influenza">Repository</a></p>
-        </div>
-      </article>
-
-      <article class="entry">
-        <div>
-          <h3>One position in <em>gyrA</em> predicts ciprofloxacin resistance in <em>Campylobacter</em></h3>
-          <p class="meta">campylobacter_amr_phenotype_prediction<br>Python, logistic regression against a one-feature rule</p>
-        </div>
-        <div class="qm">
-          <p><b>Question.</b> Testing <em>Campylobacter</em> against a drug on the plate takes days, because the
-            organism grows slowly; sequencing takes one. Can the genome answer the question the plate answers?</p>
-          <p><b>Method.</b> Ciprofloxacin acts on DNA gyrase, so one rule was fixed in advance: an isolate is called
-            resistant if <em>gyrA</em> carries a substitution at position 86. The rule was set against a logistic
-            regression on every gene and mutation AMRFinderPlus reported, across 3,984 isolates from NCBI Pathogen
-            Detection, 824 of them resistant. Cross-validation was grouped by SNP cluster to keep related isolates
-            together.</p>
-          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/campylobacter_amr_phenotype_prediction/blob/0e2b3df4c5878603cb278f069e6507b5238d220e/README.md">99.67 per cent</a></span> <span class="l">accuracy
-            for that one rule, with 13 errors among 3,984 isolates. The model using all 84 gene entries reached 99.57
-            per cent and did not beat it.</span></p>
-          <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/campylobacter_amr_phenotype_prediction">Repository</a><a class="small" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html">Chapter 1 of the book</a></p>
         </div>
       </article>
 

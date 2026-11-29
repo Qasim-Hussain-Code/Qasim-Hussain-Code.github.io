@@ -610,6 +610,19 @@ header{border-bottom:1px solid #2B4C62}
 .entry .qm p,.entry .out{max-width:78ch}
 @media (max-width:680px){.entry{grid-template-columns:minmax(0,1fr)}
   .entry::before{grid-row:auto;padding-top:0;margin-bottom:6px}.entry > div{grid-column:1}}
+/* Research in the type of Publications: the details as the authors line, the question, the method and the result
+   as the summary, the figure in bold leading the sentence it begins, the links as the buttons */
+.entry .meta{margin-top:9px;font-family:inherit;font-size:15px;line-height:1.55;color:var(--mute);word-break:normal;
+  overflow-wrap:anywhere}
+.entry .qm{margin-top:10px}
+.entry .qm p{font-family:var(--serif);font-size:16.5px;line-height:1.62;color:var(--body);max-width:78ch}
+.entry .qm b{color:var(--ink);font-weight:600;font-style:normal}
+.entry .qm .out{display:block;margin-top:10px;padding-top:0;border-top:0}
+.entry .out .v{display:inline;margin-right:.3em;font-family:inherit;font-size:inherit;font-weight:600;line-height:inherit;
+  color:var(--ink)}
+.entry .out .v a{text-underline-offset:3px}
+.entry .out .l{display:inline;min-width:0;font-size:inherit;line-height:inherit;color:inherit}
+.entry .qm .bits{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
 .bk,.ife{padding:clamp(20px,2.6vw,36px)}.ife{max-width:none}
 .news{padding:4px clamp(16px,2.2vw,28px)}.news li:last-child{border-bottom:0}
 .duo .block,.quad > div{padding:clamp(18px,2.2vw,28px)}
@@ -822,8 +835,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
           <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/bakta_prokka_disagreement_prediction/blob/4f797c3fa09d4273af769c18b8d431eb69deeae1/README.md">51.7 per cent</a></span><span class="l">of the
             50,210 coding regions both tools named receive different product names. Which ones can be predicted from
             what the databases hold (MCC 0.303 on held-out genomes) but not from sequence alone (MCC 0.070).</span></p>
-          <p class="go"><a href="https://github.com/Qasim-Hussain-Code/bakta_prokka_disagreement_prediction">Repository</a>
-            and <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-3.html">chapter 3</a> of the book</p>
+          <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/bakta_prokka_disagreement_prediction">Repository</a><a class="small" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-3.html">Chapter 3 of the book</a></p>
         </div>
       </article>
 
@@ -840,8 +852,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
           <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/cancer_survival_ml_pipeline/blob/85d831ca383c8b9b4148a28b9311dd77917f572f/results/metrics/00_summary.json">0.729 against 0.674</a></span><span class="l">concordance index for
             disease-free survival on 176 held-out patients, gradient boosting against stage alone. On colon cancer
             alone the gain cannot be told from chance.</span></p>
-          <p class="go"><a href="https://github.com/Qasim-Hussain-Code/cancer_survival_ml_pipeline">Repository</a>
-            and <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-4.html">chapter 4</a> of the book</p>
+          <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/cancer_survival_ml_pipeline">Repository</a><a class="small" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-4.html">Chapter 4 of the book</a></p>
         </div>
       </article>
 
@@ -859,8 +870,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
           <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/tmao_cardiovascular_risk_prediction/blob/9985756c2db6b9dfcefcf78c91fd5b4f2b64f313/results/metrics/00_summary.json">AUC gain 0.026</a></span><span class="l">as pre-specified,
             from adding TMAO to the precursors (0.008 to 0.044). The samples in the public deposit are ordered by
             outcome, so the gain cannot be read as biology.</span></p>
-          <p class="go"><a href="https://github.com/Qasim-Hussain-Code/tmao_cardiovascular_risk_prediction">Repository</a>
-            and <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-5.html">chapter 5</a> of the book</p>
+          <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/tmao_cardiovascular_risk_prediction">Repository</a><a class="small" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-5.html">Chapter 5 of the book</a></p>
         </div>
       </article>
 
@@ -877,7 +887,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
             a 3.7 gigabyte memory ceiling.</p>
           <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/nf-core-viralrecon-influenza/blob/4aab7ca35c4cdc70b1b22aac9e9a64f2f0a24b63/README.md">48 variants, Ts/Tv 7.8</a></span><span class="l">consistent with the
             transition bias of an RNA-dependent RNA polymerase.</span></p>
-          <p class="go"><a href="https://github.com/Qasim-Hussain-Code/nf-core-viralrecon-influenza">Repository</a></p>
+          <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/nf-core-viralrecon-influenza">Repository</a></p>
         </div>
       </article>
 
@@ -897,8 +907,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
           <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/campylobacter_amr_phenotype_prediction/blob/0e2b3df4c5878603cb278f069e6507b5238d220e/README.md">99.67 per cent</a></span><span class="l">accuracy
             for that one rule, with 13 errors among 3,984 isolates. The model using all 84 gene entries reached 99.57
             per cent and did not beat it.</span></p>
-          <p class="go"><a href="https://github.com/Qasim-Hussain-Code/campylobacter_amr_phenotype_prediction">Repository</a>
-            and <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html">chapter 1</a> of the book</p>
+          <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/campylobacter_amr_phenotype_prediction">Repository</a><a class="small" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html">Chapter 1 of the book</a></p>
         </div>
       </article>
 

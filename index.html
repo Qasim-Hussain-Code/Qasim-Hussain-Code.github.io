@@ -498,6 +498,151 @@ header :focus-visible,.navm :focus-visible{outline-color:var(--on-bar)}
 .bk-beta b{color:var(--ink);font-weight:600}
 .ring .bk-links{margin-top:10px!important;display:flex;flex-wrap:wrap;gap:8px}
 </style>
+<style>
+/* the dated News list */
+.news{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.news li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;padding:13px 0;border-bottom:1px solid var(--line-soft);
+  font-size:16.5px;line-height:1.55}
+.news time{font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--mute);font-size:15px}
+@media (max-width:640px){.news li{grid-template-columns:1fr;gap:2px}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* design 165 of picks1000 (29 November 2026): the opening, colours and type */
+:root{--canvas:#FFFFFF;--panel:#EEF6FB;--sunken:#F6F8F9;--ink:#082F49;--body:#26485F;
+--mute:#5F727F;--faint:#5F727F;--line:#E1E6E9;--line-soft:#EEF0F2;--line-strong:#8595A0;
+--rule:#082F49;--accent:#0369A1;--accent-hi:#025684;--on-accent:#FFFFFF;--brand:#0369A1;
+--brand-hi:#1C78AA;--tint:#EBF3F7;--bar:#082F49;--on-bar:#FFFFFF;--close:#075985;
+--close-text:#FFFFFF;--close-mute:#B5CDDA;--close-line:#397A9D;
+--serif:"Outfit",system-ui,sans-serif;--ui:"Outfit",system-ui,sans-serif;--radius:12px;--r:14px;--shadow:0 10px 30px rgba(15,23,42,.07)}
+html{color-scheme:light}
+body{font-size:16.5px;letter-spacing:0}
+header{border-bottom:1px solid #2B4C62}
+.mark{font-weight:700;letter-spacing:-.01em}
+.nav a,.navm a{font-variant-caps:normal;text-transform:none;letter-spacing:0;font-size:14.5px;font-weight:500}
+.btn,.small{border-radius:999px}
+.btn.key,.btn.key:hover{color:var(--on-accent)}
+.skip{background:var(--brand);color:var(--on-accent)}
+.band{border-bottom:0;background:transparent}
+.head h2{font-weight:750;letter-spacing:-.02em;font-size:clamp(30px,3.2vw,46px);color:var(--ink);max-width:30ch}
+.x-about .serif{margin:0;font-size:clamp(17px,1.35vw,19px);line-height:1.75;max-width:72ch;color:var(--body)}
+.hero,.toc{display:none}
+.head h2::before{content:counter(sec,decimal-leading-zero);color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.16em;font-variant-caps:normal}
+.head h2::after{background:var(--accent);height:3px;width:44px;border-radius:2px}
+.x-hero{position:relative;overflow:hidden;background:#075985;color:#FFFFFF;
+  --x-ink:#FFFFFF;--x-mute:#B5CDDA;--x-accent:#BAE6FD;--x-hl:#BAE6FD;--x-line:#397A9D;
+  --x-card:#18658E;--x-badge:#18658E;--x-btn:#BAE6FD;--x-onbtn:#075985;--x-btnr:999px}
+.x-in{position:relative;z-index:1;display:grid;gap:clamp(28px,4vw,64px);align-items:center;
+  padding-top:clamp(44px,6vw,100px);padding-bottom:clamp(44px,6vw,100px)}
+.x-text{min-width:0}
+.x-eyebrow{margin:0 0 14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--x-accent)}
+.x-name{margin:0;font-family:var(--serif);font-weight:800;font-size:clamp(40px,5.4vw,78px);line-height:1.02;letter-spacing:-.03em;color:var(--x-ink);width:auto;max-width:none}
+.x-hl{color:var(--x-hl)}
+.x-role{margin:16px 0 0;font-size:clamp(18px,1.7vw,24px);font-weight:600;line-height:1.3;color:var(--x-ink)}
+.x-aff{margin:10px 0 0;font-size:16px;line-height:1.55;color:var(--x-mute);max-width:54ch}
+.x-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.x-btn{display:inline-flex;align-items:center;height:50px;padding:0 24px;font:600 15.5px var(--serif);border:1.5px solid var(--x-line);
+  color:var(--x-ink);border-radius:var(--x-btnr);background:transparent;text-decoration:none}
+.x-btn:hover{text-decoration:none;border-color:var(--x-ink)}
+.x-btn-1,.x-btn-1:hover{background:var(--x-btn);border-color:var(--x-btn);color:var(--x-onbtn)}
+.x-tags{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14.5px;color:var(--x-mute)}
+.x-tags-dots li{position:relative;padding-left:15px}
+.x-tags-dots li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--x-accent)}
+.x-tags-pills{gap:8px}
+.x-tags-pills li{padding:6px 14px;border:1px solid var(--x-line);border-radius:999px;color:var(--x-ink)}
+.x-tags-bars{gap:8px 0}
+.x-tags-bars li{padding:0 16px;border-left:1.5px solid var(--x-line);color:var(--x-ink)}
+.x-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:36px;border-top:1px solid var(--x-line);text-align:left}
+.x-figs div{padding:16px 14px 4px 0}
+.x-figs b{display:block;font-size:clamp(26px,2.6vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--x-ink)}
+.x-figs span{display:block;margin-top:4px;font-size:13.5px;line-height:1.4;color:var(--x-mute)}
+@media (min-width:700px){.x-figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.x-figs{grid-template-columns:repeat(6,minmax(0,1fr))}.x-figs div{padding:18px 18px 4px 0}
+  .x-figs div + div{padding-left:18px;border-left:1px solid var(--x-line)}}
+.x-cutimg{display:block;width:100%;height:auto}
+.x-al-c .x-figs,.x-L-poster .x-figs,.x-L-centred .x-figs{text-align:center}
+.x-al-c .x-figs div,.x-L-poster .x-figs div,.x-L-centred .x-figs div{padding-left:8px;padding-right:8px}
+@media (max-width:880px){.x-in{grid-template-columns:1fr!important}.x-btn{height:46px;padding:0 18px}}
+.x-marquee{overflow:hidden;background:#075985;border-top:1px solid #397A9D;
+  border-bottom:1px solid #397A9D}
+.x-track{display:flex;width:max-content;padding:18px 0;font-weight:800;font-size:clamp(17px,1.9vw,26px);letter-spacing:.04em;text-transform:uppercase;
+  color:#FFFFFF}
+.x-track span{display:inline-flex;align-items:center;gap:40px;padding-right:40px}
+.x-track span::after{content:"";width:9px;height:9px;border-radius:50%;background:#BAE6FD}
+@media (prefers-reduced-motion:no-preference){.x-track{animation:x-slide 52s linear infinite}}
+@keyframes x-slide{to{transform:translateX(-50%)}}
+.x-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:clamp(28px,4vw,52px) 0}
+.x-stat{border-radius:var(--r);padding:18px 18px 16px}
+.x-stat b{display:block;font-size:clamp(26px,2.6vw,38px);font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.1}
+.x-stat span{display:block;margin-top:6px;font-size:13.5px;line-height:1.4;color:var(--mute)}
+.x-st-border .x-stat{background:var(--panel);border:1px solid var(--line)}
+.x-st-soft .x-stat{background:var(--panel);border:1px solid var(--line-soft);box-shadow:var(--shadow)}
+.x-st-tint .x-stat{background:var(--tint)}
+.x-st-tint .x-stat span{color:#5D6F7C}
+.x-st-top .x-stat{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent)}
+.x-st-accent .x-stat b{color:var(--accent)}
+.x-st-accent .x-stat{background:var(--panel);border:1px solid var(--line)}
+.x-st-lines{gap:0}
+.x-st-lines .x-stat{border-radius:0;border-top:2px solid var(--ink);padding-left:0}
+.x-figstrip{background:#18658E}
+.x-st-strip{gap:0;padding:0}
+.x-st-strip .x-stat{border-radius:0;padding:22px 16px 20px 0}
+.x-figstrip .x-stat b{color:#FFFFFF}
+.x-figstrip .x-stat span{color:#CBDCE5}
+@media (min-width:700px){.x-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.x-stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .x-st-strip .x-stat + .x-stat{padding-left:18px;border-left:1px solid #397A9D}}
+.entries{border-top:0;display:grid;gap:18px}
+.entry,.pub,.bk,.ife,.news,.list,.duo .block,.quad > div,.bio,.app{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
+.entry{padding:clamp(20px,2.6vw,36px)}
+.pubs{display:grid;gap:16px}.pub{padding:clamp(18px,2.2vw,28px)}
+.bk,.ife{padding:clamp(20px,2.6vw,36px)}.ife{max-width:none}
+.news{padding:4px clamp(16px,2.2vw,28px)}.news li:last-child{border-bottom:0}
+.duo .block,.quad > div{padding:clamp(18px,2.2vw,28px)}
+.list{overflow:hidden}
+.x-hero ~ section,main > section{padding-bottom:clamp(44px,5.4vw,88px)}
+main > section:nth-of-type(odd){background:var(--sunken)}
+.y-toc,.y-t-toc{--y-panel:#1B668F;--y-ink:#FFFFFF;--y-num:#BAE6FD;--y-mute:#CDDDE7;--y-line:#4482A3}
+.y-toc-h{margin:0 0 10px;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--y-mute)}
+.y-toc ol,.y-t-toc ol{list-style:none;margin:0;padding:0;counter-reset:yt}
+.y-toc li,.y-t-toc li{counter-increment:yt;break-inside:avoid}
+.y-toc a,.y-t-toc a{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--y-line);color:var(--y-ink);font-size:15px;font-weight:500;text-decoration:none}
+.y-toc li:last-child a{border-bottom:0}
+.y-toc a::before,.y-t-toc a::before{content:counter(yt,decimal-leading-zero);flex:0 0 2em;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--y-num)}
+.y-toc a:hover,.y-t-toc a:hover{color:var(--y-num);text-decoration:none}
+.x-L-trio .x-in{grid-template-columns:1fr;padding-bottom:0;row-gap:8px}
+.x-L-trio .x-text{padding-bottom:8px}
+.y-photo{position:relative;margin:0 calc(-1 * (var(--gut) + max(0px, (100vw - 1760px) / 2))) 0 auto;width:min(330px,84vw);align-self:end}
+.y-photo::before{content:"";position:absolute;left:-10%;right:-6%;bottom:-6%;top:4%;border-radius:50%;background:radial-gradient(closest-side,#2F7499,#18658E00)}
+.y-photo img{position:relative;display:block;width:100%;height:auto}
+.x-L-trio .y-toc{display:none}
+@media (min-width:881px){
+  .x-L-trio .x-in{grid-template-columns:minmax(0,1fr) clamp(300px,36vw,400px);column-gap:clamp(24px,3vw,48px);align-items:end}
+  .x-L-trio .x-text{align-self:center;padding-bottom:clamp(44px,6vw,100px)}
+  .y-photo{width:auto}
+}
+@media (min-width:1200px){
+  .x-L-trio .x-in{grid-template-columns:minmax(0,1fr) clamp(320px,27vw,420px) clamp(230px,16.5vw,280px);column-gap:0}
+  .x-L-trio .x-text{padding-right:clamp(28px,3vw,56px)}
+  .y-photo{margin:0 calc(-1 * 30px) 0 0}
+  .x-L-trio .y-toc{display:block;position:relative;z-index:2;align-self:stretch;background:var(--y-panel);padding:24px 24px;
+    border:1px solid #4D88A8;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:-14px 0 30px rgba(15,23,42,.10);}
+}
+:root{--h0:#D7E2E9;--h1:#ACCFE2;
+  --h2:#7DB2D0;--h3:#4590BA;--h4:#0369A1}
+.live .card{border-radius:var(--r);border-color:var(--line)}
+.y-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:1100px){.y-four{grid-template-columns:repeat(4,minmax(0,1fr))}.x-figs.y-four div + div{padding-left:18px;border-left:1px solid var(--x-line)}}
+.z-flow{overflow:hidden;background:#F6F8F9;border-top:1px solid #DEE3E5;border-bottom:1px solid #DEE3E5}
+.z-track{display:flex;width:max-content;padding:13px 0;font-size:15px;font-weight:500;color:#5F727F;letter-spacing:.02em}
+.z-track span{display:inline-flex;align-items:center;gap:20px;padding-right:20px;white-space:nowrap}
+.z-track span::after{content:"";width:5px;height:5px;border-radius:50%;background:#0369A1}
+.z-quiet .z-track{font-variant-caps:all-small-caps;font-size:17px;letter-spacing:.08em}
+.z-two .z-big{font-size:clamp(18px,1.8vw,24px);font-weight:700;padding:16px 0 8px}
+.z-two .z-rev{color:#647178;font-size:14.5px;padding:6px 0 14px}
+@media (prefers-reduced-motion:no-preference){.z-track{animation:z-slide 120s linear infinite}.z-big{animation-duration:90s}.z-rev{animation-direction:reverse}}
+@keyframes z-slide{to{transform:translateX(-50%)}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -506,9 +651,7 @@ header :focus-visible,.navm :focus-visible{outline-color:var(--on-bar)}
   <div class="wrap top">
     <a class="mark" href="#top"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="3.1"/><path fill="currentColor" d="M43.97 50.29Q42.3 50.29 40.89 49.56Q39.48 48.83 38.17 47.22Q36.86 45.62 35.5 43.05Q34.66 43.27 33.77 43.39Q32.88 43.5 31.95 43.5Q28.03 43.5 25.16 41.8Q22.29 40.1 20.74 37.07Q19.19 34.04 19.19 30.01Q19.19 25.5 20.82 22.26Q22.45 19.01 25.41 17.26Q28.38 15.5 32.38 15.5Q36.14 15.5 38.96 17.13Q41.77 18.75 43.35 21.75Q44.93 24.74 44.93 28.82Q44.93 33.04 43.42 36.32Q41.91 39.6 39.1 41.47Q40.37 43.25 41.37 44.32Q42.38 45.39 43.32 45.87Q44.25 46.35 45.19 46.35Q46.6 46.35 47.77 45.93Q48.94 45.5 50.28 44.5L51.15 45.75Q49.99 47.36 48.85 48.36Q47.71 49.36 46.52 49.83Q45.33 50.29 43.97 50.29ZM32.39 40.8Q33.01 40.8 33.47 40.75Q33.93 40.71 34.2 40.61Q33.48 39.19 32.83 38.17Q32.18 37.15 31.56 36.51Q30.94 35.86 30.31 35.55Q29.68 35.25 28.98 35.25Q27.98 35.25 27.23 35.66Q26.47 36.07 25.77 36.9Q26.46 38.17 27.43 39.02Q28.4 39.88 29.66 40.34Q30.92 40.8 32.39 40.8ZM37.26 38.72Q38.58 37.42 39.27 35.09Q39.97 32.75 39.97 29.55Q39.97 26.78 39.41 24.67Q38.85 22.55 37.82 21.09Q36.78 19.64 35.27 18.89Q33.77 18.15 31.85 18.15Q30 18.15 28.56 18.84Q27.12 19.54 26.12 20.93Q25.12 22.31 24.6 24.39Q24.08 26.46 24.08 29.22Q24.08 30.93 24.31 32.38Q24.55 33.83 25.04 35.1Q26.09 33.98 27.15 33.45Q28.22 32.91 29.66 32.91Q30.96 32.91 32.17 33.53Q33.38 34.16 34.62 35.44Q35.86 36.73 37.26 38.72Z"/></svg>Qasim Hussain</a>
     <nav class="nav" id="navD" aria-label="Sections">
-      <a href="#summary">Summary</a><a href="#practice">Activity</a><a href="#research">Research</a><a href="#book">Book</a>
-      <a href="#code">Repositories</a><a href="#data">Datasets</a><a href="#apps">Applications</a><a href="#publications">Publications</a>
-      <a href="#record">Background</a><a href="#methods">Skills</a>
+      <a href="#news">News</a><a href="#practice">Activity</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#book">Book</a><a href="#apps">Applications</a><a href="#code">Repositories</a><a href="#data">Datasets</a><a href="#record">Background</a><a href="#methods">Skills</a>
     </nav>
     <div class="act">
       <a class="btn" href="#contact" style="height:36px;padding:0 15px;font-size:13.5px">Contact</a>
@@ -516,17 +659,22 @@ header :focus-visible,.navm :focus-visible{outline-color:var(--on-bar)}
   </div>
 </header>
 <nav class="navm" aria-label="Sections"><div class="wrap row" id="navM">
-  <a href="#summary">Summary</a><a href="#practice">Activity</a><a href="#research">Research</a><a href="#book">Book</a>
-  <a href="#code">Repositories</a><a href="#data">Datasets</a><a href="#apps">Applications</a><a href="#publications">Publications</a>
-  <a href="#record">Background</a><a href="#methods">Skills</a><a href="#contact">Contact</a>
+  <a href="#news">News</a><a href="#practice">Activity</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#book">Book</a><a href="#apps">Applications</a><a href="#code">Repositories</a><a href="#data">Datasets</a><a href="#record">Background</a><a href="#methods">Skills</a><a href="#contact">Contact</a>
 </div></nav>
 
 <main id="main">
 <div class="band">
-<div class="wrap hero" id="top">
-  <div class="rise">
-    <h1>Experimental Biologist and Bioinformatician</h1>
-    <p class="serif">Most people who work on infection choose a room. One sits at a bench with a pipette and
+<div class="x-hero x-L-trio x-bg-band y-shape-glow" id="top"><div class="x-in wrap"><div class="x-text"><h1 class="x-name">Qasim Hussain</h1><p class="x-role">Experimental Biologist and Bioinformatician</p><p class="x-aff">Research Assistant, Cardiovascular Research Group, Mackay Memorial Hospital, New Taipei</p><div class="x-btns"><a class="x-btn x-btn-1" href="#research">Read the research</a><a class="x-btn" href="assets/Qasim_Hussain_CV.pdf">Curriculum vitae</a><a class="x-btn" href="mailto:qasimhussain6798@gmail.com">Write to me</a></div><ul class="x-tags x-tags-dots"><li>MS Animal Vaccine Technology, NPUST</li><li>Research Assistant, Mackay Memorial Hospital</li><li>Author of Machine Learning for Biology</li><li>Developer of MouseBio_3D</li></ul></div><figure class="y-photo"><img class="x-cutimg" src="assets/portrait-cut.webp" width="1100" height="1595" alt="Studio portrait of Qasim Hussain in a black jacket over a grey shirt."></figure><nav class="y-toc y-toc-glass" aria-label="Contents"><p class="y-toc-h">Contents</p><ol><li><a href="#news">News</a></li><li><a href="#practice">Activity</a></li><li><a href="#research">Research</a></li><li><a href="#publications">Publications</a></li><li><a href="#book">Book</a></li><li><a href="#apps">Applications</a></li><li><a href="#code">Repositories</a></li><li><a href="#data">Datasets</a></li><li><a href="#record">Background</a></li><li><a href="#methods">Skills</a></li></ol></nav></div></div>
+</div>
+
+<div class="z-flow z-quiet" aria-hidden="true"><div class="z-track"><span>Virology</span><span>Viral genomics</span><span>Comparative genomics</span><span>Pangenomics</span><span>Microbiome science</span><span>Vaccine technology</span><span>Machine learning for biology</span><span>Cell culture</span><span>Virus culture and titration</span><span>RT-qPCR</span><span>Western blotting</span><span>Confocal microscopy</span><span>Cryosectioning</span><span>Murine and avian models</span><span>Whole genome sequencing</span><span>Single cell RNA sequencing</span><span>Spatial transcriptomics</span><span>Shotgun metagenomics</span><span>Pangenomics</span><span>Molecular docking</span><span>Molecular dynamics simulation</span><span>Virtual screening</span><span>Protein structure prediction</span><span><em>De novo</em> protein design</span><span>Machine learning</span><span>Python</span><span>R</span><span>Bash</span><span>SQL</span><span>nf-core and Snakemake</span><span>Git</span><span>Streamlit and React interfaces</span><span>Virology</span><span>Viral genomics</span><span>Comparative genomics</span><span>Pangenomics</span><span>Microbiome science</span><span>Vaccine technology</span><span>Machine learning for biology</span><span>Cell culture</span><span>Virus culture and titration</span><span>RT-qPCR</span><span>Western blotting</span><span>Confocal microscopy</span><span>Cryosectioning</span><span>Murine and avian models</span><span>Whole genome sequencing</span><span>Single cell RNA sequencing</span><span>Spatial transcriptomics</span><span>Shotgun metagenomics</span><span>Pangenomics</span><span>Molecular docking</span><span>Molecular dynamics simulation</span><span>Virtual screening</span><span>Protein structure prediction</span><span><em>De novo</em> protein design</span><span>Machine learning</span><span>Python</span><span>R</span><span>Bash</span><span>SQL</span><span>nf-core and Snakemake</span><span>Git</span><span>Streamlit and React interfaces</span></div></div>
+<div class="wrap"><div class="x-stats x-st-border y-four"><div class="x-stat"><b id="fRepos">89</b><span>public repositories on GitHub</span></div><div class="x-stat"><b id="fData">19</b><span>curated datasets on Hugging Face</span></div><div class="x-stat"><b id="fPubs">2 + 1</b><span id="fPubsK">journal articles and a book chapter, two under review</span></div><div class="x-stat"><b id="fDay">52</b><span id="fDayK">consecutive days of Machine Learning for Biology</span></div></div></div>
+<section id="about">
+  <div class="wrap">
+    <div class="head">
+      <h2>About</h2>
+    </div>
+    <div class="x-about"><p class="serif">Most people who work on infection choose a room. One sits at a bench with a pipette and
       a plate of cells; another sits at a screen with a genome and a model. Most also choose an organism:
       viruses or bacteria, rarely both. I have never been able to stay in one room or with one organism. I
       trained first as a zoologist (so I think about disease as something that lives in animals before it
@@ -535,51 +683,16 @@ header :focus-visible,.navm :focus-visible{outline-color:var(--on-bar)}
       morning, predicting how a protein folds or how an immune system will read it, and then testing the
       prediction in culture in the afternoon. My master's thesis did both in one project: <em>in silico</em>
       drug discovery via high-throughput virtual screening and <em>in vitro</em> validation of novel
-      antivirals of Porcine Epidemic Diarrhea Virus (PEDV).</p>
-    <div class="buttons">
-      <a class="btn key" href="#research">Read the research</a>
-      <a class="btn" href="assets/Qasim_Hussain_CV.pdf">Curriculum vitae</a>
-      <a class="btn" href="mailto:qasimhussain6798@gmail.com">Write to me</a>
-    </div>
+      antivirals of Porcine Epidemic Diarrhea Virus (PEDV).</p></div>
   </div>
-  <figure class="shot rise">
-    <img src="assets/portrait-studio.jpg" width="464" height="696" fetchpriority="high"
-         alt="Studio portrait of Qasim Hussain in a dark jacket over a grey shirt.">
-    <figcaption>Research Assistant, Cardiovascular Research Group, Mackay Memorial Hospital, New Taipei.
-      MS Animal Vaccine Technology, NPUST, final grade 93.63 per cent.</figcaption>
-  </figure>
-  <nav class="toc rise" aria-label="Contents">
-    <p class="sub">Contents</p>
-    <ol>
-      <li><a href="#summary">Summary</a></li><li><a href="#practice">Activity</a></li>
-      <li><a href="#research">Research</a></li><li><a href="#book">Book</a></li><li><a href="#code">Repositories</a></li>
-      <li><a href="#data">Datasets</a></li><li><a href="#apps">Applications</a></li><li><a href="#publications">Publications</a></li>
-      <li><a href="#record">Background</a></li><li><a href="#methods">Skills</a></li>
-    </ol>
-  </nav>
-</div>
+</section>
 
-<div class="wrap">
-  <div class="figures">
-    <div><p class="n" id="fRepos">89</p><p class="k">public repositories on GitHub</p></div>
-    <div><p class="n" id="fData">19</p><p class="k">curated datasets on Hugging Face</p></div>
-    <div><p class="n" id="fPubs">2 + 1</p><p class="k" id="fPubsK">journal articles and a book chapter, two under review</p></div>
-    <div><p class="n" id="fDay">52</p><p class="k" id="fDayK">consecutive days of Machine Learning for Biology</p></div>
-  </div>
-</div>
-</div>
-
-<section id="summary">
+<section id="news">
   <div class="wrap">
     <div class="head">
-      <h2>Summary</h2>
+      <h2>News</h2>
     </div>
-    <div class="summary">
-      <div class="stabs"><div role="tablist" aria-label="Summary of output" id="stabs"></div>
-        <button class="stab" type="button" id="spause" aria-label="Pause the automatic advance of the summary panel">Pause</button></div>
-      <div class="sbar"><i id="sbar"></i></div>
-      <div class="spanes" id="spanes"></div>
-    </div>
+    <ol class="news"><li><time datetime="2026-11">November 2026</time><span>Developed <a href="https://qasim-hussain-code.github.io/MouseBio_3D/">MouseBio_3D</a>, a three-dimensional laboratory mouse in the browser, with about 600,000 impressions across LinkedIn since <a href="https://www.linkedin.com/posts/qasim--hussain_invivo-preclinicalresearch-laboratoryanimalscience-ugcPost-7525489867711991809-Aupt">the first post</a> on 9 November.</span></li><li><time datetime="2026-10">October 2026</time><span>Published the book <em>Machine Learning for Biology</em> online, as a beta edition.</span></li><li><time datetime="2026-09">September 2026</time><span>Began the daily series <em>Immunology for Everybody</em>.</span></li><li><time datetime="2026-08">August 2026</time><span>Joined the Cardiovascular Research Group at Mackay Memorial Hospital, New Taipei, as a Research Assistant.</span></li><li><time datetime="2026-07">July 2026</time><span>Completed the MS in Animal Vaccine Technology at NPUST, with a final grade of 93.63 per cent.</span></li><li><time datetime="2026-06">June 2026</time><span>Received the Award for Graduate Students with Outstanding Research Performance, NPUST.</span></li><li><time datetime="2026-01">January 2026</time><span>Elected a scholar of the Chung Hwa Rotary Educational Foundation.</span></li></ol>
   </div>
 </section>
 
@@ -777,102 +890,6 @@ header :focus-visible,.navm :focus-visible{outline-color:var(--on-bar)}
   </div>
 </section>
 
-<section id="book">
-  <div class="wrap">
-    <div class="head"><h2>Book</h2></div>
-    <div class="bk">
-      <figure class="bk-cover"><img src="assets/book-cover.webp" width="400" height="600" loading="lazy"
-        alt="Cover of Machine Learning for Biology by Qasim Hussain."></figure>
-      <div>
-        <p class="bk-meta">A book in seven chapters, beta edition, 2026. Web edition, PDF (105 pages) and EPUB.</p>
-        <p class="bk-lede">The daily series Machine Learning for Biology, rewritten as a book. Each chapter
-          pairs one model with one biological question, from logistic regression on antibiotic resistance to <span class="nw">k-means</span> on
-          immune cells, fixes its rules before any model is fitted, and reports what failed beside what held. Every
-          chapter links to the public repository it describes, pinned to the commit.</p>
-        <p class="bk-beta">This is a beta edition, under continuous revision. Corrections and suggestions are most
-          welcome, through an <a href="https://github.com/Qasim-Hussain-Code/machine-learning-for-biology/issues">issue on the book's repository</a> or a message on
-          LinkedIn.</p>
-        <nav class="bk-toc" aria-label="Chapters of the book">
-        <p class="bk-part">Part I, learning from labels</p>
-        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html"><span class="n">1</span><span>Predicting antibiotic resistance from a genome</span><span class="m">Logistic regression</span></a>
-        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-2.html"><span class="n">2</span><span>What does a cell show to the immune system?</span><span class="m">Decision tree</span></a>
-        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-3.html"><span class="n">3</span><span>Is a gene a fact or a call?</span><span class="m">Random forest</span></a>
-        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-4.html"><span class="n">4</span><span>What happens to the patients who are still alive?</span><span class="m">Gradient boosting</span></a>
-        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-5.html"><span class="n">5</span><span>Gut bacteria and cardiovascular risk</span><span class="m">Logistic regression (support vector machine planned)</span></a>
-        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-6.html"><span class="n">6</span><span>Neoantigen immunogenicity for cancer vaccine design</span><span class="m">Neural network</span></a>
-        <p class="bk-part">Part II, learning without labels</p>
-        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-7.html"><span class="n">7</span><span>Immune cell subtype discovery from single-cell RNA-seq</span><span class="m">k-means</span></a>
-        </nav>
-        <div class="bk-ed"><a class="btn key" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/">Read the book online</a>
-          <a class="btn" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/machine-learning-for-biology.pdf">PDF, 105 pages</a>
-          <a class="btn" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/machine-learning-for-biology.epub">EPUB</a></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="code">
-  <div class="wrap">
-    <div class="head">
-      <h2>Repositories</h2>
-    </div>
-    <div class="ctl">
-      <div id="chips" role="group" aria-label="Show one family of repositories" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-      <input class="find" id="find" type="search" placeholder="Search, for example pangenome or influenza"
-             aria-label="Search repositories by name">
-    </div>
-    <div class="list" id="repos"></div>
-    <p class="tail" id="repoTail" role="status"></p>
-  </div>
-</section>
-
-<section id="data">
-  <div class="wrap">
-    <div class="head">
-      <h2>Datasets</h2>
-    </div>
-    <div class="list" id="dsets"></div>
-    <p class="tail">Complete collection at <a href="https://huggingface.co/QasimHussain">huggingface.co/QasimHussain</a>.</p>
-  </div>
-</section>
-
-<section id="apps">
-  <div class="wrap">
-    <div class="head">
-      <h2>Applications</h2>
-    </div>
-    <p class="tail" style="margin:6px 0 14px">Each is deployed, with a link to the running application.
-      Controlomics, RESPONSA and Iron Scholar are open source, with links to their code.</p>
-    <div class="apps">
-      <div class="app">
-        <h3 class="an">MouseBio_3D</h3>
-        <p class="ad">A three-dimensional laboratory mouse in the browser, built on the Digimouse CT and cryosection atlas, with each of its 434 structures marked as taken from the atlas, traced or simulated, and a dissection bench with fifteen guided tutorials.</p>
-        <p class="am">TypeScript, React, three.js</p>
-        <p class="al"><a class="small" href="https://qasim-hussain-code.github.io/MouseBio_3D/">Open the app</a></p>
-      </div>
-      <div class="app">
-        <h3 class="an">Controlomics</h3>
-        <p class="ad">A workspace for specifying, reviewing, executing and auditing the controls behind a
-          computational biology claim, with source retrieval from Europe PMC and Crossref.</p>
-        <p class="am">Python, MIT licence</p>
-        <p class="al"><a class="small" href="https://qasim-hussain-code.github.io/controlomics/">Open the app</a><a class="small" href="https://github.com/Qasim-Hussain-Code/controlomics">Source</a></p>
-      </div>
-      <div class="app">
-        <h3 class="an">RESPONSA</h3>
-        <p class="ad">Predicts drug sensitivity from gene expression, and shows its working: SHAP attribution, partial dependence, counterfactual perturbation and gene set enrichment.</p>
-        <p class="am">Python, Streamlit, MIT licence</p>
-        <p class="al"><a class="small" href="https://responsa.streamlit.app/">Open the app</a><a class="small" href="https://github.com/Qasim-Hussain-Code/RESPONSA">Source</a></p>
-      </div>
-      <div class="app">
-        <h3 class="an">Iron Scholar</h3>
-        <p class="ad">A training log, for people who annotate genomes between sets.</p>
-        <p class="am">Python, Streamlit, MIT licence</p>
-        <p class="al"><a class="small" href="https://iron-scholar.streamlit.app/">Open the app</a><a class="small" href="https://github.com/Qasim-Hussain-Code/iron-scholar">Source</a></p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section id="publications">
   <div class="wrap">
     <div class="head">
@@ -975,6 +992,102 @@ header :focus-visible,.navm :focus-visible{outline-color:var(--on-bar)}
     </div>
     <p class="tail">Indexed on <a href="https://scholar.google.com/citations?hl=en&amp;user=AjRm7h8AAAAJ">Google Scholar</a>
       and <a href="https://orcid.org/0009-0000-7097-0262">ORCID 0009-0000-7097-0262</a>.</p>
+  </div>
+</section>
+
+<section id="book">
+  <div class="wrap">
+    <div class="head"><h2>Book</h2></div>
+    <div class="bk">
+      <figure class="bk-cover"><img src="assets/book-cover.webp" width="400" height="600" loading="lazy"
+        alt="Cover of Machine Learning for Biology by Qasim Hussain."></figure>
+      <div>
+        <p class="bk-meta">A book in seven chapters, beta edition, 2026. Web edition, PDF (105 pages) and EPUB.</p>
+        <p class="bk-lede">The daily series Machine Learning for Biology, rewritten as a book. Each chapter
+          pairs one model with one biological question, from logistic regression on antibiotic resistance to <span class="nw">k-means</span> on
+          immune cells, fixes its rules before any model is fitted, and reports what failed beside what held. Every
+          chapter links to the public repository it describes, pinned to the commit.</p>
+        <p class="bk-beta">This is a beta edition, under continuous revision. Corrections and suggestions are most
+          welcome, through an <a href="https://github.com/Qasim-Hussain-Code/machine-learning-for-biology/issues">issue on the book's repository</a> or a message on
+          LinkedIn.</p>
+        <nav class="bk-toc" aria-label="Chapters of the book">
+        <p class="bk-part">Part I, learning from labels</p>
+        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html"><span class="n">1</span><span>Predicting antibiotic resistance from a genome</span><span class="m">Logistic regression</span></a>
+        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-2.html"><span class="n">2</span><span>What does a cell show to the immune system?</span><span class="m">Decision tree</span></a>
+        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-3.html"><span class="n">3</span><span>Is a gene a fact or a call?</span><span class="m">Random forest</span></a>
+        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-4.html"><span class="n">4</span><span>What happens to the patients who are still alive?</span><span class="m">Gradient boosting</span></a>
+        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-5.html"><span class="n">5</span><span>Gut bacteria and cardiovascular risk</span><span class="m">Logistic regression (support vector machine planned)</span></a>
+        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-6.html"><span class="n">6</span><span>Neoantigen immunogenicity for cancer vaccine design</span><span class="m">Neural network</span></a>
+        <p class="bk-part">Part II, learning without labels</p>
+        <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-7.html"><span class="n">7</span><span>Immune cell subtype discovery from single-cell RNA-seq</span><span class="m">k-means</span></a>
+        </nav>
+        <div class="bk-ed"><a class="btn key" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/">Read the book online</a>
+          <a class="btn" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/machine-learning-for-biology.pdf">PDF, 105 pages</a>
+          <a class="btn" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/machine-learning-for-biology.epub">EPUB</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="apps">
+  <div class="wrap">
+    <div class="head">
+      <h2>Applications</h2>
+    </div>
+    <p class="tail" style="margin:6px 0 14px">Each is deployed, with a link to the running application.
+      Controlomics, RESPONSA and Iron Scholar are open source, with links to their code.</p>
+    <div class="apps">
+      <div class="app">
+        <h3 class="an">MouseBio_3D</h3>
+        <p class="ad">A three-dimensional laboratory mouse in the browser, built on the Digimouse CT and cryosection atlas, with each of its 434 structures marked as taken from the atlas, traced or simulated, and a dissection bench with fifteen guided tutorials.</p>
+        <p class="am">TypeScript, React, three.js</p>
+        <p class="al"><a class="small" href="https://qasim-hussain-code.github.io/MouseBio_3D/">Open the app</a></p>
+      </div>
+      <div class="app">
+        <h3 class="an">Controlomics</h3>
+        <p class="ad">A workspace for specifying, reviewing, executing and auditing the controls behind a
+          computational biology claim, with source retrieval from Europe PMC and Crossref.</p>
+        <p class="am">Python, MIT licence</p>
+        <p class="al"><a class="small" href="https://qasim-hussain-code.github.io/controlomics/">Open the app</a><a class="small" href="https://github.com/Qasim-Hussain-Code/controlomics">Source</a></p>
+      </div>
+      <div class="app">
+        <h3 class="an">RESPONSA</h3>
+        <p class="ad">Predicts drug sensitivity from gene expression, and shows its working: SHAP attribution, partial dependence, counterfactual perturbation and gene set enrichment.</p>
+        <p class="am">Python, Streamlit, MIT licence</p>
+        <p class="al"><a class="small" href="https://responsa.streamlit.app/">Open the app</a><a class="small" href="https://github.com/Qasim-Hussain-Code/RESPONSA">Source</a></p>
+      </div>
+      <div class="app">
+        <h3 class="an">Iron Scholar</h3>
+        <p class="ad">A training log, for people who annotate genomes between sets.</p>
+        <p class="am">Python, Streamlit, MIT licence</p>
+        <p class="al"><a class="small" href="https://iron-scholar.streamlit.app/">Open the app</a><a class="small" href="https://github.com/Qasim-Hussain-Code/iron-scholar">Source</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="code">
+  <div class="wrap">
+    <div class="head">
+      <h2>Repositories</h2>
+    </div>
+    <div class="ctl">
+      <div id="chips" role="group" aria-label="Show one family of repositories" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <input class="find" id="find" type="search" placeholder="Search, for example pangenome or influenza"
+             aria-label="Search repositories by name">
+    </div>
+    <div class="list" id="repos"></div>
+    <p class="tail" id="repoTail" role="status"></p>
+  </div>
+</section>
+
+<section id="data">
+  <div class="wrap">
+    <div class="head">
+      <h2>Datasets</h2>
+    </div>
+    <div class="list" id="dsets"></div>
+    <p class="tail">Complete collection at <a href="https://huggingface.co/QasimHussain">huggingface.co/QasimHussain</a>.</p>
   </div>
 </section>
 
@@ -1118,6 +1231,8 @@ header :focus-visible,.navm :focus-visible{outline-color:var(--on-bar)}
     </div>
   </div>
 </section>
+
+
 </main>
 
 <section class="close" id="contact" aria-label="Contact">
@@ -1130,7 +1245,7 @@ header :focus-visible,.navm :focus-visible{outline-color:var(--on-bar)}
           relocate.</p>
         <div class="buttons">
           <a class="btn dark" href="mailto:qasimhussain6798@gmail.com">Write to me</a>
-          <button class="btn" type="button" id="copyMail" data-copy="qasimhussain6798@gmail.com">Copy address</button>
+          <button class="btn" type="button" id="copyMail" data-copy="qasimhussain6798@gmail.com">Copy email</button>
           <a class="btn" href="assets/Qasim_Hussain_CV.pdf">Curriculum vitae</a>
         </div>
         <p class="sr" role="status" id="mailStatus"></p>
@@ -1563,6 +1678,8 @@ fetch('data/series.json').then(function(r){return r.ok?r.json():null;}).then(fun
   var fp=document.getElementById('fPubs'),fpk=document.getElementById('fPubsK');
   if(fp)fp.textContent=nArt+' + '+nChap;
   if(fpk)fpk.textContent='journal articles and a book chapter, '+word(nRev)+' under review';
+  /* the Summary panel is no longer on the page, so nothing below this line has anything to fill */
+  if(!document.getElementById('stabs'))return;
   var P=[
    {k:'Repositories',v:'<span id="sum-code">'+REPOS.length+'</span>',
     u:'public repositories in <span id="sum-fams">ten</span> methodological families, most released under the MIT licence, with the count read live from GitHub.',

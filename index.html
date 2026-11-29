@@ -618,7 +618,7 @@ header{border-bottom:1px solid #2B4C62}
 .entry .qm p{font-family:var(--serif);font-size:16.5px;line-height:1.62;color:var(--body);max-width:78ch}
 .entry .qm b{color:var(--ink);font-weight:600;font-style:normal}
 .entry .qm .out{display:block;margin-top:10px;padding-top:0;border-top:0}
-.entry .out .v{display:inline;margin-right:.3em;font-family:inherit;font-size:inherit;font-weight:600;line-height:inherit;
+.entry .out .v{display:inline;font-family:inherit;font-size:inherit;font-weight:600;line-height:inherit;
   color:var(--ink)}
 .entry .out .v a{text-underline-offset:3px}
 .entry .out .l{display:inline;min-width:0;font-size:inherit;line-height:inherit;color:inherit}
@@ -911,7 +911,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
             Epidemic Diarrhea Virus, and do those compounds hold up when tested <em>in vitro</em>?</p>
           <p><b>Method.</b> High-throughput docking of compound libraries against the spike protein,
             molecular dynamics on the leading poses, then cytotoxicity and virus inhibition assays.</p>
-          <p class="out"><span class="v">Screen to assay</span><span class="l">Candidates carried through the
+          <p class="out"><span class="v">Screen to assay</span> <span class="l">Candidates carried through the
             full sequence to measured viral replication. Presented at ISSI-SA 2026 as first author.</span></p>
         </div>
       </article>
@@ -927,7 +927,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
           <p><b>Method.</b> Comparison of 87,859 coding regions across 25 complete bacterial genomes, with a
             random forest trained on sequence, genomic context and what each tool found in its database, validated
             on five held-out genomes.</p>
-          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/bakta_prokka_disagreement_prediction/blob/4f797c3fa09d4273af769c18b8d431eb69deeae1/README.md">51.7 per cent</a></span><span class="l">of the
+          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/bakta_prokka_disagreement_prediction/blob/4f797c3fa09d4273af769c18b8d431eb69deeae1/README.md">51.7 per cent</a></span> <span class="l">of the
             50,210 coding regions both tools named receive different product names. Which ones can be predicted from
             what the databases hold (MCC 0.303 on held-out genomes) but not from sequence alone (MCC 0.070).</span></p>
           <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/bakta_prokka_disagreement_prediction">Repository</a><a class="small" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-3.html">Chapter 3 of the book</a></p>
@@ -944,7 +944,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
             than tumour stage alone, and by a margin large enough to be clinically interesting?</p>
           <p><b>Method.</b> Pooled colon and rectal records from the public cancer genome atlas, 586 patients with
             185 events, with the proportional hazards model kept as the reference rather than discarded.</p>
-          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/cancer_survival_ml_pipeline/blob/85d831ca383c8b9b4148a28b9311dd77917f572f/results/metrics/00_summary.json">0.729 against 0.674</a></span><span class="l">concordance index for
+          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/cancer_survival_ml_pipeline/blob/85d831ca383c8b9b4148a28b9311dd77917f572f/results/metrics/00_summary.json">0.729 against 0.674</a></span> <span class="l">concordance index for
             disease-free survival on 176 held-out patients, gradient boosting against stage alone. On colon cancer
             alone the gain cannot be told from chance.</span></p>
           <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/cancer_survival_ml_pipeline">Repository</a><a class="small" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-4.html">Chapter 4 of the book</a></p>
@@ -962,7 +962,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
           <p><b>Method.</b> Reanalysis of 750 patients following percutaneous coronary intervention. The
             outcome definition, covariates, calibration procedure and batch effect handling were written,
             dated and committed before the code they govern was run.</p>
-          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/tmao_cardiovascular_risk_prediction/blob/9985756c2db6b9dfcefcf78c91fd5b4f2b64f313/results/metrics/00_summary.json">AUC gain 0.026</a></span><span class="l">as pre-specified,
+          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/tmao_cardiovascular_risk_prediction/blob/9985756c2db6b9dfcefcf78c91fd5b4f2b64f313/results/metrics/00_summary.json">AUC gain 0.026</a></span> <span class="l">as pre-specified,
             from adding TMAO to the precursors (0.008 to 0.044). The samples in the public deposit are ordered by
             outcome, so the gain cannot be read as biology.</span></p>
           <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/tmao_cardiovascular_risk_prediction">Repository</a><a class="small" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-5.html">Chapter 5 of the book</a></p>
@@ -980,7 +980,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
           <p><b>Method.</b> An eight segment supercontig reference built from A/California/07/2009, with
             reference guided alignment and minor variant calling at 906.97 fold mean depth, executed within
             a 3.7 gigabyte memory ceiling.</p>
-          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/nf-core-viralrecon-influenza/blob/4aab7ca35c4cdc70b1b22aac9e9a64f2f0a24b63/README.md">48 variants, Ts/Tv 7.8</a></span><span class="l">consistent with the
+          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/nf-core-viralrecon-influenza/blob/4aab7ca35c4cdc70b1b22aac9e9a64f2f0a24b63/README.md">48 variants, Ts/Tv 7.8</a></span> <span class="l">consistent with the
             transition bias of an RNA-dependent RNA polymerase.</span></p>
           <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/nf-core-viralrecon-influenza">Repository</a></p>
         </div>
@@ -999,7 +999,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
             regression on every gene and mutation AMRFinderPlus reported, across 3,984 isolates from NCBI Pathogen
             Detection, 824 of them resistant. Cross-validation was grouped by SNP cluster to keep related isolates
             together.</p>
-          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/campylobacter_amr_phenotype_prediction/blob/0e2b3df4c5878603cb278f069e6507b5238d220e/README.md">99.67 per cent</a></span><span class="l">accuracy
+          <p class="out"><span class="v"><a href="https://github.com/Qasim-Hussain-Code/campylobacter_amr_phenotype_prediction/blob/0e2b3df4c5878603cb278f069e6507b5238d220e/README.md">99.67 per cent</a></span> <span class="l">accuracy
             for that one rule, with 13 errors among 3,984 isolates. The model using all 84 gene entries reached 99.57
             per cent and did not beat it.</span></p>
           <p class="bits"><a class="small" href="https://github.com/Qasim-Hussain-Code/campylobacter_amr_phenotype_prediction">Repository</a><a class="small" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html">Chapter 1 of the book</a></p>

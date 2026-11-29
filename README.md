@@ -35,10 +35,13 @@ Code behaves the same way.
 
 ```text
 index.html                     the entire site: markup, styles and script
-assets/share-card.jpg          the card a link preview shows, 1200 by 630, words only, so a new
-                               portrait does not need a new card
-assets/portrait-studio.jpg     portrait in the opening, 928 by 1392
-                               pixels, its base faded to white in the file itself
+assets/share-card-portrait.jpg the card a link preview shows, 1200 by 630: the photograph of the
+                               opening beside the name, the title and the address
+assets/share-card.jpg          the earlier card, words only, kept so it can be restored
+assets/portrait-cut.webp       portrait in the opening, 1100 by 1595 pixels, cut out to the hands
+                               on a transparent ground
+assets/portrait-studio.jpg     the earlier studio portrait, 928 by 1392 pixels, its base faded
+                               to white in the file itself, kept so it can be restored
 assets/portrait.jpeg           the earlier river portrait, kept so it can be restored
 assets/portrait-square.jpg     square river portrait, the earlier top bar photograph, kept so it can be restored
 assets/apple-touch-icon.png    the Q icon for phones that save the site to the home screen; the

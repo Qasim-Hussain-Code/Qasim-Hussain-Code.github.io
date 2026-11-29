@@ -594,6 +594,21 @@ header{border-bottom:1px solid #2B4C62}
 .entry,.pub,.bk,.ife,.news,.list,.duo .block,.quad > div,.bio,.app{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
 .entry{padding:clamp(20px,2.6vw,36px)}
 .pubs{display:grid;gap:16px}.pub{padding:clamp(18px,2.2vw,28px)}
+/* Research set out as Publications are: the number in the narrow column, and the title, the details, the
+   question, the method and the result one beneath the other in the wide one */
+.entries{gap:16px}
+.entry{grid-template-columns:120px minmax(0,1fr);column-gap:clamp(14px,2.6vw,34px);row-gap:0;
+  padding:clamp(18px,2.2vw,28px);counter-increment:ent}
+.entry::before{content:counter(ent);grid-column:1;grid-row:1 / span 2;padding-top:4px;font-size:15px;line-height:1.32;
+  color:var(--mute);font-variant-caps:all-small-caps;letter-spacing:.09em}
+.entry > div:first-child::before{content:none}
+.entry > div{grid-column:2;min-width:0}
+.entry h3{font-size:20.5px;line-height:1.32;max-width:80ch}
+.entry .meta{margin-top:9px}
+.entry .qm{margin-top:14px}
+.entry .qm p,.entry .out{max-width:78ch}
+@media (max-width:680px){.entry{grid-template-columns:minmax(0,1fr)}
+  .entry::before{grid-row:auto;padding-top:0;margin-bottom:6px}.entry > div{grid-column:1}}
 .bk,.ife{padding:clamp(20px,2.6vw,36px)}.ife{max-width:none}
 .news{padding:4px clamp(16px,2.2vw,28px)}.news li:last-child{border-bottom:0}
 .duo .block,.quad > div{padding:clamp(18px,2.2vw,28px)}

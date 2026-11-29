@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- A sitemap counts only at the root of the address it is served from, so the
-     pages of the book at /machine-learning-for-biology/ are listed here too. -->
+     pages of the book at /machine-learning-for-biology/ and the MouseBio_3D
+     application at /MouseBio_3D/ are listed here too. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://qasim-hussain-code.github.io/</loc>
@@ -34,5 +35,8 @@
   </url>
   <url>
     <loc>https://qasim-hussain-code.github.io/machine-learning-for-biology/epilogue.html</loc>
+  </url>
+  <url>
+    <loc>https://qasim-hussain-code.github.io/MouseBio_3D/</loc>
   </url>
 </urlset>

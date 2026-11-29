@@ -670,7 +670,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 </div>
 
 <div class="z-flow z-quiet" aria-hidden="true"><div class="z-track"><span>Virology</span><span>Viral genomics</span><span>Comparative genomics</span><span>Pangenomics</span><span>Microbiome science</span><span>Vaccine technology</span><span>Machine learning for biology</span><span>Cell culture</span><span>Virus culture and titration</span><span>RT-qPCR</span><span>Western blotting</span><span>Confocal microscopy</span><span>Cryosectioning</span><span>Murine and avian models</span><span>Whole genome sequencing</span><span>Single cell RNA sequencing</span><span>Spatial transcriptomics</span><span>Shotgun metagenomics</span><span>Pangenomics</span><span>Molecular docking</span><span>Molecular dynamics simulation</span><span>Virtual screening</span><span>Protein structure prediction</span><span><em>De novo</em> protein design</span><span>Machine learning</span><span>Python</span><span>R</span><span>Bash</span><span>SQL</span><span>nf-core and Snakemake</span><span>Git</span><span>Streamlit and React interfaces</span><span>Virology</span><span>Viral genomics</span><span>Comparative genomics</span><span>Pangenomics</span><span>Microbiome science</span><span>Vaccine technology</span><span>Machine learning for biology</span><span>Cell culture</span><span>Virus culture and titration</span><span>RT-qPCR</span><span>Western blotting</span><span>Confocal microscopy</span><span>Cryosectioning</span><span>Murine and avian models</span><span>Whole genome sequencing</span><span>Single cell RNA sequencing</span><span>Spatial transcriptomics</span><span>Shotgun metagenomics</span><span>Pangenomics</span><span>Molecular docking</span><span>Molecular dynamics simulation</span><span>Virtual screening</span><span>Protein structure prediction</span><span><em>De novo</em> protein design</span><span>Machine learning</span><span>Python</span><span>R</span><span>Bash</span><span>SQL</span><span>nf-core and Snakemake</span><span>Git</span><span>Streamlit and React interfaces</span></div></div>
-<div class="wrap"><div class="x-stats x-st-border y-four"><div class="x-stat"><b id="fRepos">89</b><span>public repositories on GitHub</span></div><div class="x-stat"><b id="fData">19</b><span>curated datasets on Hugging Face</span></div><div class="x-stat"><b id="fPubs">2 + 1</b><span id="fPubsK">journal articles and a book chapter, two under review</span></div><div class="x-stat"><b id="fDay">52</b><span id="fDayK">consecutive days of Machine Learning for Biology</span></div></div></div>
+<div class="wrap"><div class="x-stats x-st-border y-four"><div class="x-stat"><b id="fRepos">89</b><span>public repositories on GitHub</span></div><div class="x-stat"><b id="fData">19</b><span>curated datasets on Hugging Face</span></div><div class="x-stat"><b id="fDay">70</b><span id="fDayK">consecutive days of Machine Learning for Biology</span></div><div class="x-stat"><b id="fDay2">70</b><span id="fDay2K">consecutive days of Immunology for Everybody</span></div></div></div>
 <section id="about">
   <div class="wrap">
     <div class="head">
@@ -1495,13 +1495,13 @@ function paintSeries(list){
       var d2=seriesCount(b);setText('dayNum2',d2);
       setText('meta2','Day '+d2+(b.length?' of '+b.length:'')+', since '+longDate(b.start)+', '+chapterMeta(chaptersOf(b)));
       drawArc('arc2',b.length?d2/b.length:(d2%100)/100);
-      setText('fDay',SERIES_DAY+' + '+d2);setText('fDayK','consecutive days of '+a.name+' and of '+b.name);
+      setText('fDay',SERIES_DAY);setText('fDayK','consecutive days of '+a.name);setText('fDay2',d2);setText('fDay2K','consecutive days of '+b.name);
     }else{
       /* dated but not begun: announced, with no day count */
       setText('dayNum2','0');setText('meta2','Begins '+longDate(b.start)+(b.length?', '+b.length+' daily posts':''));
-      drawArc('arc2',0);setText('fDay',SERIES_DAY);
+      drawArc('arc2',0);setText('fDay',SERIES_DAY);setText('fDay2','0');setText('fDay2K',b.name+', from '+longDate(b.start));
     }
-  }else{r2.hidden=true;setText('fDay',SERIES_DAY);}
+  }else{r2.hidden=true;setText('fDay',SERIES_DAY);var c2=document.getElementById('fDay2');if(c2)c2.parentNode.hidden=true;}
   /* the rows in the summary table, if it has been drawn */
   var rows=document.querySelectorAll('#spanes .rows > div'),host=null,have={};
   rows.forEach(function(r){var k=r.firstElementChild.textContent;list.forEach(function(s){if(k===s.name){have[s.name]=r;host=r.parentNode;}});});

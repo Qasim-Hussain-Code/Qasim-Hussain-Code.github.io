@@ -642,6 +642,8 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 .z-two .z-rev{color:#647178;font-size:14.5px;padding:6px 0 14px}
 @media (prefers-reduced-motion:no-preference){.z-track{animation:z-slide 120s linear infinite}.z-big{animation-duration:90s}.z-rev{animation-direction:reverse}}
 @keyframes z-slide{to{transform:translateX(-50%)}}
+/* no line under the section headings */
+.head h2::after{content:none}
 </style>
 </head>
 <body>

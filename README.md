@@ -57,6 +57,7 @@ scripts/refresh.mjs            the refresh job
 .github/workflows/refresh.yml  asks for the job every two hours
 googlede091e7bcb349de5.html    proves to Google Search Console that the site is his; keep it as
                                downloaded, or the site's verification lapses
+LICENSE                        all rights reserved
 ```
 
 ## Publishing
@@ -133,3 +134,8 @@ dataset with no line there is titled from its identifier.
 - The repository index uses the names exactly as they appear on GitHub. If a
   repository is renamed, change its entry in the `REPOS` array (and in `DSETS`
   for the Hugging Face dataset of the same name) in the same commit.
+
+## Licence
+
+All rights reserved. Nothing in this repository may be copied or reused, in whole
+or in part, without the written permission of the author; see `LICENSE`.

@@ -1429,7 +1429,7 @@ function drawData(list){
   var host=document.getElementById('dsets');if(!host)return;
   var counted=list.filter(function(d){return typeof d.n==='number';});
   var max=counted.length?Math.max.apply(null,counted.map(function(d){return d.n;}))||1:1;
-  host.innerHTML=list.slice(0,12).map(function(d){
+  host.innerHTML=list.map(function(d){
     var has=typeof d.n==='number';
     return '<div class="drow"><span><a href="https://huggingface.co/datasets/'+CONFIG.hfUser+'/'+encodeURIComponent(d.id)+'">'+dName(d.id)+'</a></span>'+
       '<span class="gauge">'+(has?'<i style="width:'+Math.round(d.n/max*100)+'%"></i>':'')+'</span>'+
@@ -1625,7 +1625,7 @@ fetch('data/series.json').then(function(r){return r.ok?r.json():null;}).then(fun
   function repos(n){set('ghCount',n);}
   function data(n,top){
     set('hfCount',n);set('fData',n);var s=document.getElementById('sum-data');if(s)s.textContent=n;
-    if(top&&top.length>=5)drawData(top.slice(0,12));
+    if(top&&top.length>=5)drawData(top);
   }
   var stored=fetch('data/profile.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
   fetch('https://api.github.com/users/'+CONFIG.githubUser).then(function(r){return r.ok?r.json():null;})
@@ -1647,8 +1647,11 @@ fetch('data/series.json').then(function(r){return r.ok?r.json():null;}).then(fun
       if(!p||!p.datasets)return;
       /* an older profile.json holds thirty day counts, which must not be shown
          under a heading that says otherwise, so those rows keep their names only */
-      data(p.datasets,(p.top_datasets||[]).map(function(d){
-        return {id:d.id,n:typeof d.downloads_all_time==='number'?d.downloads_all_time:null};}));
+      /* the nightly file keeps counts for the twelve most downloaded; the rest follow by name */
+      var have={},rows=(p.top_datasets||[]).map(function(d){have[d.id]=1;
+        return {id:d.id,n:typeof d.downloads_all_time==='number'?d.downloads_all_time:null};});
+      DIDS.forEach(function(id){if(!have[id])rows.push({id:id,n:null});});
+      data(p.datasets,rows);
     });});
 })();
 

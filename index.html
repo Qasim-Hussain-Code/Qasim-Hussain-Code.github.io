@@ -224,15 +224,13 @@ section{padding:clamp(56px,7vw,100px) 0 0}
 /* ==========================================================================
    6. Live record
    ========================================================================== */
-.live{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px}
+.live{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .live > .card{min-width:0}
-@media (max-width:900px){.live{grid-template-columns:1fr}}
 .card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:clamp(22px,3vw,32px)}
 .card h3{font-size:21px;font-weight:500;letter-spacing:0;line-height:1.25}
 .card .say{margin-top:10px;font-size:15px;color:var(--mute);line-height:1.6}
 .cal{margin-top:22px;overflow-x:auto;padding-bottom:4px}
 .cal{--cell:11px;--cgap:3px}
-@media (min-width:1400px){.cal{--cgap:4px}}
 /* a fixed label column, because an em is a different length in the month row
    (11px) and in the grid (17px), which slid every month label a week to the left */
 .cal{--lab:34px}
@@ -628,8 +626,9 @@ main > section:nth-of-type(odd){background:var(--sunken)}
   .x-L-trio .y-toc{display:block;position:relative;z-index:2;align-self:stretch;background:var(--y-panel);padding:24px 24px;
     border:1px solid #4D88A8;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:-14px 0 30px rgba(15,23,42,.10);}
 }
-:root{--h0:#D7E2E9;--h1:#ACCFE2;
-  --h2:#7DB2D0;--h3:#4590BA;--h4:#0369A1}
+:root{--h0:#E1E8ED;--h1:#8DBFDD;
+  --h2:#4A97C4;--h3:#1A70A5;--h4:#0B4F7A}
+.ring .rtext p{max-width:78ch}
 .live .card{border-radius:var(--r);border-color:var(--line)}
 .y-four{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:1100px){.y-four{grid-template-columns:repeat(4,minmax(0,1fr))}.x-figs.y-four div + div{padding-left:18px;border-left:1px solid var(--x-line)}}

@@ -1,4 +1,4 @@
-# Refreshes the live figures on the site every hour and whenever main
+# Refreshes the live figures on the site every two hours and whenever main
 # changes. Files are rewritten only when a figure has changed, so a quiet
 # period produces no commits. Runs inside the free allowance for public
 # repositories.
@@ -6,10 +6,10 @@ name: Refresh site data
 
 on:
   schedule:
-    # every hour at 17 minutes past (UTC). GitHub runs schedules on a best-effort basis and the top of
-    # the hour is its busiest time, when runs are delayed or dropped: on the hour, every two hours, the
-    # job ran only every seven to nine hours in late November 2026
-    - cron: "17 * * * *"
+    # every two hours, on the hour (UTC). GitHub runs schedules on a best-effort basis: this ran about
+    # three times a day in late November 2026; "17 * * * *", tried from 29 November, ran only once or
+    # twice a day, so it was put back on 4 December
+    - cron: "0 */2 * * *"
   workflow_dispatch:
   push:
     branches: [main]

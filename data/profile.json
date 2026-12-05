@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T03:20:10.775Z",
+  "generated_at": "2026-12-05T12:54:27.727Z",
   "public_repos": 94,
   "datasets": 19,
   "top_datasets": [
@@ -13,7 +13,7 @@
     },
     {
       "id": "Nature2022_Spneumo_Pangenome",
-      "downloads_all_time": 1633
+      "downloads_all_time": 1634
     },
     {
       "id": "qiime2_micobiome_analysis",
@@ -24,12 +24,12 @@
       "downloads_all_time": 549
     },
     {
-      "id": "qiime2_antibiotic_microbiome_analysis",
-      "downloads_all_time": 528
+      "id": "spatial-transcriptomics-atlas-demo",
+      "downloads_all_time": 531
     },
     {
-      "id": "spatial-transcriptomics-atlas-demo",
-      "downloads_all_time": 527
+      "id": "qiime2_antibiotic_microbiome_analysis",
+      "downloads_all_time": 528
     },
     {
       "id": "pan_biosynthetic_gene_cluster_atlas",
@@ -37,11 +37,11 @@
     },
     {
       "id": "PanCancer_scRNA_Atlas",
-      "downloads_all_time": 375
+      "downloads_all_time": 376
     },
     {
       "id": "ppanggolin_pangenomics_helicobacter_pylori",
-      "downloads_all_time": 354
+      "downloads_all_time": 356
     },
     {
       "id": "B.longum_CAZyme_Profiling",
@@ -52,6 +52,6 @@
       "downloads_all_time": 236
     }
   ],
-  "site_revised": "2026-12-01",
+  "site_revised": "2026-12-05",
   "models": 0
 }

@@ -3539,10 +3539,8 @@ window.buildTwin=buildTwin;window.ask=ask;window.speak=speak;window.toYou=toYou;
     }).catch(function(){root.innerHTML='<p class="ask-wait" role="status">The box could not load. Please write to qasimhussain6798@gmail.com.</p>';});
   }
   var greet=document.querySelector('.ask-greet');
-  function flag(store,k){try{return store.getItem(k)==='1';}catch(e){return false;}}
-  function setFlag(store,k){try{store.setItem(k,'1');}catch(e){}}
   function quiet(){greet.hidden=true;fab.classList.remove('hint');}
-  function openAsk(){quiet();setFlag(localStorage,'askme-used');pop.hidden=false;fab.setAttribute('aria-expanded','true');start();var i=root.querySelector('.aw-in');if(i)i.focus();}
+  function openAsk(){quiet();pop.hidden=false;fab.setAttribute('aria-expanded','true');start();var i=root.querySelector('.aw-in');if(i)i.focus();}
   function closeAsk(back){pop.hidden=true;fab.setAttribute('aria-expanded','false');if(back)fab.focus();}
   fab.addEventListener('click',function(){pop.hidden?openAsk():closeAsk(true);});
   pop.querySelector('.ask-x').addEventListener('click',function(){if(W&&W.reset)W.reset();closeAsk(true);});
@@ -3551,8 +3549,8 @@ window.buildTwin=buildTwin;window.ask=ask;window.speak=speak;window.toYou=toYou;
     if(!pop.hidden&&!inside(pop)&&!inside(fab)&&!inside(greet))closeAsk(false);});
   greet.querySelector('.ask-gt').addEventListener('click',function(){openAsk();});
   greet.querySelector('.ask-gx').addEventListener('click',function(){quiet();fab.focus();});
-  if(!flag(sessionStorage,'askme-hint')&&!flag(localStorage,'askme-used'))setTimeout(function(){
-    if(!pop.hidden)return;setFlag(sessionStorage,'askme-hint');greet.hidden=false;fab.classList.add('hint');
+  setTimeout(function(){
+    if(!pop.hidden)return;greet.hidden=false;fab.classList.add('hint');
     setTimeout(function(){if(!greet.contains(document.activeElement)&&!greet.matches(':hover'))quiet();},15000);
   },1500);
   pop.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a)closeAsk(false);});

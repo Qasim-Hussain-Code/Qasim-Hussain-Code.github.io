@@ -2547,7 +2547,7 @@ const FOLLOW_UP = /\b(it|its|it's|this|that|these|those|they|them|their|there|th
 
 const VAGUE = new Set(['result', 'find', 'method', 'data', 'dataset', 'model', 'tool', 'pipelin', 'repositori', 'repo', 'chapter',
   'paper', 'studi', 'project', 'sampl', 'cohort', 'accuraci', 'limit', 'show', 'mani', 'much', 'work', 'conclus', 'outcom', 'mean']);
-const CLARIFY = ['What did the Campylobacter study find?', 'What was the result of the influenza variome project?', 'What did the feline exosome study show?'];
+const CLARIFY = ['What did the Campylobacter study find?', 'What did the influenza variome project find?', 'What did the feline exosome study show?'];
 
 const YOU = /\b(you|your|yours|yourself|you're|youre|you've|you'd|you'll)\b/i;
 const YOU_AS_HIM = [
@@ -2571,7 +2571,22 @@ function asHim(q) {
 
 const shorthand = (q) => q.replace(/\b[A-Za-z]+\b/g, (w) => SHORT[w.toLowerCase()] || w);
 
+const TRUSTED = (a) => a.kind === 'decline' || a.kind === 'chat' || a.kind === 'list' || a.kind === 'general' || !!a.his || !!a.direct || !!a.own;
+function signature(a) {
+  const t = (p) => p.text;
+  return JSON.stringify([a.kind, (a.parts || []).map(t), ((a.more && a.more.parts) || []).map(t), a.also ? [a.also.title, a.also.text] : '', a.lead || '']);
+}
+const signatureHash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+function approvedOnly(a) {
+  if (!a || TRUSTED(a) || APPROVED.has(signatureHash(signature(a)))) return a;
+  return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
+}
 function ask(T, question, opts = {}) {
+  const a = askAll(T, question, opts);
+  return opts.voice === 'first' ? approvedOnly(a) : a;
+}
+
+function askAll(T, question, opts = {}) {
   const raw = String(question || '').trim().slice(0, 300);
   if (!raw) return null;
   const short = shorthand(raw);
@@ -2997,14 +3012,14 @@ function skillAnswer(T, q, out) {
     const { more, reply, ...rest } = out;
     const sources = [];
     for (const p of all) if (p.href && !sources.some((s) => s.title === p.title)) sources.push(sourceOfPart(p));
-    return { ...rest, kind: 'answer', parts: all, ...(yes ? { reply: { first: 'Yes.', third: 'Yes.' } } : {}),
+    return { ...rest, kind: 'answer', parts: all, own: all.every((p) => p.section === 'skills'), ...(yes ? { reply: { first: 'Yes.', third: 'Yes.' } } : {}),
       text: (yes ? 'Yes. ' : '') + all.map((p) => p.text).join(' '), sources, passages: [...new Set(all.map((p) => p.id).filter(Boolean))] };
   }
   if (!yesNo) return null;
   const repo = T.kb.find((p) => p.section === 'repositories' && own.every((t) => tokens(p.title.replace(/[_\-.]+/g, ' ')).includes(t)));
   if (repo) {
     const part = { text: sentencesOf(repo.text)[0], title: repo.title, href: repo.href, section: repo.section, id: repo.id };
-    return { kind: 'answer', parts: [part], reply: { first: 'Yes.', third: 'Yes.' }, text: 'Yes. ' + part.text, sources: [sourceOfPart(part)], passages: [repo.id] };
+    return { kind: 'answer', own: true, parts: [part], reply: { first: 'Yes.', third: 'Yes.' }, text: 'Yes. ' + part.text, sources: [sourceOfPart(part)], passages: [repo.id] };
   }
   const inRecord = (t) => T.kb.some((p) => RECORD_SECTIONS.has(p.section) && tokens(p.title + ' ' + p.text).includes(t));
   if (own.every(inRecord)) return null;
@@ -3045,7 +3060,7 @@ function repoAnswer(T, q) {
     if (/^(A|An) [a-z]/.test(text)) text = 'It is ' + text[0].toLowerCase() + text.slice(1);
   }
   const p = part(text, site, { section: 'repo-docs', follow: 'repositories' });
-  return { kind: 'answer', repo: name, parts: [p], text, sources: [sourceOfPart(p)], passages: [site.id] };
+  return { kind: 'answer', own: true, repo: name, parts: [p], text, sources: [sourceOfPart(p)], passages: [site.id] };
 }
 
 const COURSE_Q = /^\s*(did|has|have|is|was) (he|qasim) (ever |already |also )?(take|taken|taking|took|do|done|doing|complete|completed|finish|finished|attend|attended|study|studied|pass|passed|enrol\w*|join|joined)\b/i;
@@ -3065,7 +3080,7 @@ function courseAnswer(T, q) {
   }
   if (!picks.length) return null;
   const parts = picks.map((c) => part(c.text, c));
-  return { kind: 'answer', reply: { first: 'Yes.', third: 'Yes.' }, parts, text: 'Yes. ' + parts.map((p) => p.text).join(' '),
+  return { kind: 'answer', own: true, reply: { first: 'Yes.', third: 'Yes.' }, parts, text: 'Yes. ' + parts.map((p) => p.text).join(' '),
     sources: parts.map(sourceOfPart), passages: picks.map((c) => c.id) };
 }
 
@@ -3076,7 +3091,7 @@ function newsMonth(T, q) {
   const p = T.kb.find((x) => x.section === 'news' && x.text.toLowerCase().startsWith(`${m[1]} ${m[2]}:`.toLowerCase()));
   if (!p) return null;
   const n = part(p.text, p, p.also ? { also: p.also } : {});
-  return { kind: 'answer', parts: [n], text: p.text, sources: [sourceOfPart(n)], passages: [p.id] };
+  return { kind: 'answer', own: true, parts: [n], text: p.text, sources: [sourceOfPart(n)], passages: [p.id] };
 }
 
 const SCHOLARSHIPS_Q = /^\s*(do|does|did|has|have|had)\s+(he|qasim)\s+(ever\s+)?(have|has|had|receive|received|win|won|get|got|hold|held|been awarded|earn|earned)\b[^?]*\bscholarships?\b|^\s*(what|which) scholarships\b|\b(his|qasim'?s) scholarships\b/i;
@@ -3092,7 +3107,7 @@ function scholarshipsAnswer(T, q) {
     return [part(ss[0], p), ...(body(ss[1]) ? [part(ss[1], p)] : [])];
   });
   const yes = AUX.test(q);
-  return { kind: 'answer', ...(yes ? { reply: { first: 'Yes.', third: 'Yes.' } } : {}), parts, text: (yes ? 'Yes. ' : '') + parts.map((p) => p.text).join(' '),
+  return { kind: 'answer', own: true, ...(yes ? { reply: { first: 'Yes.', third: 'Yes.' } } : {}), parts, text: (yes ? 'Yes. ' : '') + parts.map((p) => p.text).join(' '),
     sources: list.map((p) => ({ title: p.title, href: p.href, section: p.section })), passages: list.map((p) => p.id) };
 }
 
@@ -3617,6 +3632,34 @@ const DECLINE_ALSO = [
   /^\s*what (is|are) (he|qasim) writing( now| at the moment| currently)?\s*[?.!]*\s*$/i,
   /\bbacteroid\w*/i,
 ];
+
+const APPROVED = new Set([
+  '10ccs1r', '10cyne6', '10n2m8', '10n3or9', '10xhxx0', '11cwcln', '11mqvy4', '12odbsm', '12u59dc', '13br7x',
+  '13eur9u', '13f79y3', '13pvkdt', '13s60yz', '142ejtf', '145fs95', '148i9u5', '1499533', '14gqvc1', '14kl7tr',
+  '14v8d47', '14zm97i', '15j30yo', '15phwzc', '15sivmh', '15yzej5', '16aiev0', '16car76', '16ccpty', '16dd1qr',
+  '16hqw4x', '1856d6d', '185giun', '18adw2x', '18z3ejz', '18zo83v', '199u3ub', '19ay51x', '19ctxbt', '19daoqh',
+  '1ac6d6p', '1ard0pl', '1c59047', '1c78rcm', '1c9d9rt', '1ck3xi3', '1cy0f9j', '1cysox3', '1d7ixkn', '1dvbx5p',
+  '1edkoc8', '1eemz34', '1elt3ke', '1esr2ou', '1exzx6k', '1f9h8gx', '1fhumcg', '1filtb1', '1fov4od', '1g59won',
+  '1gcxtxv', '1gh0nca', '1gsy0n', '1gvasrx', '1gybs32', '1h7amdw', '1h9kjmo', '1h9z8yb', '1hekcmu', '1hw2pf9',
+  '1idkc42', '1ifyfnl', '1imb5ku', '1irsvy7', '1iwycch', '1j22dha', '1j2q0rv', '1jlc8a4', '1jlpyrh', '1jpapuu',
+  '1l56kf6', '1l7e7nl', '1l7oynn', '1lewqz', '1lf9sng', '1ml16xw', '1mt4w8b', '1n1d8oh', '1nlhjpw', '1nq9c41',
+  '1nrul8w', '1nsb1', '1ntcpip', '1of4bmc', '1ojj2iy', '1oo0t54', '1oqln66', '1q0d9bv', '1q9g69g', '1qby5re',
+  '1qecbpx', '1qisj9i', '1qx5iv1', '1rgmg3d', '1rlkq8b', '1rvgie5', '1sez0fb', '1sjajew', '1sowucy', '1ssp9xc',
+  '1sw55h0', '1tdkj9f', '1tnrhl7', '1tqjxo7', '1u3pv44', '1u3r8zd', '1unncul', '1ury9pt', '1v5h9m8', '1v9gapw',
+  '1w546ux', '1wcz192', '1wghpd0', '1wiy24d', '1wu82zl', '1wx51r0', '1xp9xjz', '1xxzrri', '1y3t4kq', '1ykr3px',
+  '1yo97ll', '1ypudwp', '1yr5gs6', '2afx2s', '2pxozg', '2sjodn', '375bfw', '3gblrh', '3om59m', '3w4fve', '4kae2x',
+  '5uh3h1', '5utp5h', '6eldgt', '6jhbnf', '6oeelx', '6rw7sg', '6s0wnk', '6y7m12', '718gui', '72dtf2', '74ojtx',
+  '7pfntz', '8lhx73', '8qena4', '93k3db', '9curh4', '9e7y3x', 'agj2dr', 'akmf2u', 'anjcpy', 'awamvm', 'bb1y5i',
+  'bmqw4b', 'bui3dn', 'cbdrq1', 'ch9b80', 'ci4osi', 'cnm7aq', 'cqcsz0', 'd9x48i', 'dajbky', 'dd2dpu', 'dduprr',
+  'dh0fyq', 'dhohpo', 'eom4gv', 'eqqb01', 'f1oi5n', 'fciojg', 'fk8g45', 'fqkve2', 'g1rc2k', 'g4s2e5', 'g7hf89',
+  'gs3lp5', 'hhiron', 'hq8tec', 'hx5m33', 'hxqpby', 'i03zmg', 'ifcbf1', 'il3frh', 'in86ts', 'ipizjd', 'j4g7w6',
+  'jegrs2', 'jr5tbk', 'jx4478', 'k2e8c7', 'k8xq13', 'k9kewe', 'kaspr7', 'kbak1n', 'kci4km', 'kkyb21', 'klye3y',
+  'l16f7m', 'l4l627', 'lccv5q', 'lro96u', 'lv45w7', 'lyldlk', 'mus1ub', 'n38fv1', 'nmustl', 'o0jeo0', 'oq56ag',
+  'ourzcb', 'oxk6ll', 'punmq6', 'q7eqzd', 'qe526u', 'qtqo4r', 'r0th2t', 'r9768x', 'ra6884', 'rbf3fg', 're5rzn',
+  'resqrn', 'rn0j6q', 'rvvg8', 'sv8ulp', 'ud783n', 'v61hti', 'vepicv', 'vqtvl1', 'vx0ji1', 'wdwpvp', 'wflki0',
+  'wgwvbi', 'wr5km0', 'x28pv5', 'x3wops', 'x9kf7k', 'xa6g22', 'xfpv3h', 'xlup0b', 'xmten1', 'xqzzgp', 'xuqs48',
+  'xut03e', 'xwcnyi', 'yk4yoi', 'yobpum', 'yveo79', 'z0srza', 'zivypu', 'zoqvdr',
+]);
 
 
 (function () {

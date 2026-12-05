@@ -2713,6 +2713,12 @@ const SHORT = { wat: 'what', wht: 'what', waht: 'what', whta: 'what', whre: 'whe
   hte: 'the', ur: 'your', u: 'you', pls: 'please', plz: 'please', hes: 'he is', doesnt: "doesn't", didnt: "didn't", isnt: "isn't" };
 
 function respond(T, raw, opts) {
+  if (opts.voice === 'first' && Object.prototype.hasOwnProperty.call(BARE, exactKey(raw))) return respond(T, BARE[exactKey(raw)], opts);
+  if (opts.voice === 'first') {
+    const key = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const app = T.kb.find((p) => p.section === 'apps' && key(p.title) === key(raw) && key(p.title));
+    if (app) return respond(T, `What is ${app.title}?`, opts);
+  }
   const short = shorthand(raw);
   if (NON_LATIN.test(short)) return { kind: 'decline', reason: 'language', text: LANGUAGE, sources: [] };
   for (const [re, reason, text] of SMALL) if (re.test(short)) return { kind: 'chat', reason, text, suggest: SUGGEST, sources: [] };
@@ -2725,6 +2731,10 @@ function respond(T, raw, opts) {
   const mine = opts.voice === 'first';
   if (mine) {
     if (DECLINE_EXACT.has(exactKey(short)) || DECLINE_ALSO.some((re) => re.test(typed))) return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
+    const named = (REPO_NAMED.exec(typed) || [])[3] || '';
+    if (named && T.kb.some((p) => p.section === 'datasets' && p.title !== 'Datasets' && exactKey(p.title) === exactKey(named))) {
+      return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
+    }
     if (GENERAL.test(typed) && !ABOUT_HIM.test(typed.replace(/\bhis-?tag/gi, 'tag'))) {
       const c = bestCard(T, typed);
       if (c && c.named && c.strong && CARDS_OFF.has(c.card.title)) return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
@@ -2761,6 +2771,7 @@ function respond(T, raw, opts) {
   const me = out && out.kind === 'answer' && (WHO_Q.test(short) || WHO_Q.test(q) || OVERVIEW.test(q)) ? selfOf(T) : null;
   if (me) out = { ...out, self: me, parts: (out.parts || []).filter((p) => p.id !== me.id) };
   if (out && out.parts) out = tidy(out);
+  if (mine && out && out.parts) out = bookOnce(out);
   if (mine && out && (out.kind === 'answer' || out.kind === 'premise')) {
     const s = skillAnswer(T, q, out);
     if (s) return read.corrected && s.kind !== 'decline' ? { ...s, ...read } : s;
@@ -2789,6 +2800,15 @@ function tidy(a) {
     if (mp.length) out.more = { ...a.more, parts: mp }; else delete out.more;
   }
   return out;
+}
+
+function bookOnce(a) {
+  const parts = a.parts || [];
+  if (!parts.some((p) => p.section === 'news' && /Published the book Machine Learning for Biology/.test(p.text))) return a;
+  const kept = parts.filter((p) => !(p.section === 'book' && /^Book: Machine Learning for Biology$/.test(p.title || '')));
+  if (!kept.length || (kept.length === parts.length && !a.more)) return a;
+  const { more, ...rest } = a;
+  return { ...rest, parts: kept, text: (a.text.startsWith('Yes. ') ? 'Yes. ' : '') + kept.map((p) => p.text).join(' ') };
 }
 
 const WHO_Q = /^\s*(who\s+(are|is)\s+(you|he|qasim)\b|tell me about (yourself|him|qasim)\s*[.?]*\s*$|introduce (yourself|him)\b)|\bintroduc\w* (to |of )?(him|qasim|yourself)\b|\b(short|brief|quick) (bio|biography|introduction)\b/i;
@@ -2995,11 +3015,19 @@ const sentencesIn = (text) => String(text).split(/(?<=[.?!])(?<!\bet al\.)(?<!\b
 const part = (text, p, extra = {}) => ({ text, title: p.title, href: p.href, section: p.section, id: p.id, ...extra });
 
 const REPO_Q = /^\s*(what|tell me about|describe)\b[^?]*\b(repository|repo)\b/i;
+const REPO_NAMED = /^\s*(what is |what's |whats |tell me about |describe )?(the |his |qasim'?s )?(.+?)\s*[?.!]*\s*$/i;
 const REPO_OPENING = /^This (repository|pipeline|project|workflow|study|analysis|benchmark|toolkit|tool|package|work)\b/;
 function repoAnswer(T, q) {
-  if (!REPO_Q.test(q)) return null;
   const low = q.toLowerCase();
-  const site = T.kb.filter((p) => p.section === 'repositories' && low.includes(p.title.toLowerCase())).sort((a, b) => b.title.length - a.title.length)[0];
+  let site = null;
+  if (REPO_Q.test(q)) {
+    site = T.kb.filter((p) => p.section === 'repositories' && low.includes(p.title.toLowerCase())).sort((a, b) => b.title.length - a.title.length)[0];
+  } else {
+    const name = (REPO_NAMED.exec(q) || [])[3] || '';
+    const key = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const apps = T.kb.filter((p) => p.section === 'apps').map((p) => key(p.title));
+    site = T.kb.find((p) => p.section === 'repositories' && p.title.toLowerCase() === name.toLowerCase() && !apps.includes(key(p.title)));
+  }
   if (!site) return null;
   const name = site.title;
   if (REPO_DECLINE.has(name)) return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
@@ -3351,6 +3379,8 @@ const HIS = [
     site: [/^September 2024 to July 2026: MS Animal Vaccine Technology/], next: /^National Pingtung University of Science and Technology\b/ },
   { id: 'thesis-topic', test: /^\s*(what is |what was )?(his|qasim'?s) thesis (topic|title)\s*[?.!]*\s*$/i, site: [/^Thesis: in silico drug discovery/] },
   { id: 'book-by', test: /\bis there a book by (him|qasim)\b/i, site: [/Published the book Machine Learning for Biology/] },
+  { id: 'book-written', test: /^\s*(did|has|have) (he|qasim) (ever )?(write|written|wrote|publish|published|author|authored) (a|any) books?\s*[?.!]*\s*$/i,
+    reply: 'Yes.', site: [/Published the book Machine Learning for Biology/] },
   { id: 'virtual-mouse', test: /^\s*what is the virtual laboratory mouse\b|\bwhen was the first mousebio\w* post\b/i, site: [/Developed MouseBio_3D, a virtual laboratory mouse/] },
   { id: 'ml-posts', test: /\bhow many posts\b[^?]*\bmachine\s+l\w*ning\b/i, site: [/^Daily writing series Machine Learning for Biology:/] },
   { id: 'book-suggest', test: /\bsuggest (a |any )?(change|correction|edit)s?\b[^?]*\bbook\b|\b(report|send) (an? )?(error|mistake|typo|correction)s?\b[^?]*\bbook\b/i,
@@ -3467,6 +3497,31 @@ const DECLINE_EXACT = new Set([
   "bat influenza subtypes analysed",
 ]);
 const exactKey = (q) => String(q).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+const BARE = {};
+for (const [question, words] of [
+  ['Can I see your CV?', 'cv|my cv|your cv|resume|curriculum vitae'],
+  ['Are you on LinkedIn?', 'linkedin|your linkedin|linked in'],
+  ['What is your GitHub?', 'github|your github'],
+  ['What is your ORCID?', 'your orcid'],
+  ['Do you have a Google Scholar profile?', 'google scholar|scholar|your google scholar'],
+  ['How can I contact you?', 'email|e mail|your email|email address|contact|contacts|contact details|contact me'],
+  ['Do you have scholarships?', 'scholarships|scholarship|your scholarships'],
+  ['What awards have you received?', 'awards|award|your awards|honours|honors|honours and awards|honors and awards'],
+  ['Which courses have you taken?', 'courses|course|your courses|certificates|certifications'],
+  ['What datasets have you shared?', 'datasets|dataset|your datasets|hugging face|huggingface'],
+  ['How many repositories do you have?', 'repositories|repository|repos|repo|your repositories|github repositories'],
+  ['What have you published?', 'publications|publication|your publications'],
+  ['your papers', 'papers|paper|my papers'],
+  ['Which conferences have you presented at?', 'conferences|conference|posters|poster|your conferences'],
+  ['What applications have you built?', 'applications|apps|app|your applications|your apps'],
+  ['What is new?', 'news|whats new|latest news'],
+  ['What did you study?', 'education|degrees|degree|qualifications|your education'],
+  ['What is your research about?', 'research|your research'],
+  ['Have you taught?', 'teaching'],
+  ['What is your IELTS score?', 'ielts|ielts score'],
+  ['How good is your English?', 'english'],
+]) for (const w of words.split('|')) BARE[w] = question;
 
 const REPO_SAY = {
   'actinophage-lysis-evolution': 'It is a comparative genomic study of lysis-gene organization in phages infecting Mycobacterium and Gordonia, with explicit treatment of functional uncertainty, shared ancestry and genomic-neighborhood conservation.',

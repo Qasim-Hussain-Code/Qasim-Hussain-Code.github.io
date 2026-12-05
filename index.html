@@ -718,6 +718,13 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 .ask-pop[data-theme=ocean]{background:#075985}.ask-pop[data-theme=ink]{background:#0B1B26}
 .ask-pop .aw{border:0;border-radius:0}
 .ask-pop.drawer{top:0;right:0;bottom:0;width:min(440px,100vw);max-height:none;border-radius:0}
+.ask-pop.chat{height:min(660px,calc(100vh - 110px));overflow:hidden}.ask-pop.chat.drawer{height:auto}
+.ask-pop.chat .aw{height:100%;padding-bottom:12px}.ask-pop.chat .aw-log{max-height:none;flex:1 1 auto;min-height:0}
+.ask-pop.chat .aw-note{margin-top:8px}
+/* a thread: the panel keeps its size and place; only the answers scroll, one after another */
+.ask-pop.thread{display:flex;flex-direction:column;overflow:hidden}
+.ask-pop.thread #askRoot,.ask-pop.thread .aw{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.ask-pop.thread .aw-thread{max-height:none;flex:1 1 auto;min-height:0}
 .ask-greet{position:fixed;right:18px;bottom:82px;z-index:60;display:flex;align-items:flex-start;gap:2px;max-width:min(300px,calc(100vw - 36px));
   background:#FFFFFF;color:#082F49;border-radius:16px 16px 4px 16px;box-shadow:0 14px 34px rgba(8,47,73,.24);padding:4px}
 .ask-greet[hidden]{display:none}
@@ -726,6 +733,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 .ask-gt:focus-visible,.ask-gx:focus-visible{outline:2px solid #0369A1;outline-offset:1px}
 @media (max-width:600px){.ask-pop{left:0;right:0;bottom:0;width:auto;max-height:86vh;border-radius:18px 18px 0 0}
   .ask-pop.drawer{top:0;max-height:none;border-radius:0}
+  .ask-pop.chat{height:86vh}.ask-pop.chat.drawer{height:auto}
   .ask-fab{right:14px;bottom:14px;height:48px}.ask-fab.round{height:54px;width:54px}.ask-greet{right:14px;bottom:74px}}
 @media (prefers-reduced-motion:no-preference){.ask-greet:not([hidden]){animation:askIn .25s ease-out}}
 .ask-wait{padding:18px;font:400 14px/1.5 Outfit,system-ui,sans-serif;color:#FFFFFF}
@@ -1331,7 +1339,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
   </div>
 </section>
 <button class="ask-fab" type="button" aria-label="Ask QASIMAI" aria-expanded="false" aria-controls="askPanel"><span class="ask-fi"><svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="4.5"/><path fill="currentColor" d="M43.97 50.29Q42.3 50.29 40.89 49.56Q39.48 48.83 38.17 47.22Q36.86 45.62 35.5 43.05Q34.66 43.27 33.77 43.39Q32.88 43.5 31.95 43.5Q28.03 43.5 25.16 41.8Q22.29 40.1 20.74 37.07Q19.19 34.04 19.19 30.01Q19.19 25.5 20.82 22.26Q22.45 19.01 25.41 17.26Q28.38 15.5 32.38 15.5Q36.14 15.5 38.96 17.13Q41.77 18.75 43.35 21.75Q44.93 24.74 44.93 28.82Q44.93 33.04 43.42 36.32Q41.91 39.6 39.1 41.47Q40.37 43.25 41.37 44.32Q42.38 45.39 43.32 45.87Q44.25 46.35 45.19 46.35Q46.6 46.35 47.77 45.93Q48.94 45.5 50.28 44.5L51.15 45.75Q49.99 47.36 48.85 48.36Q47.71 49.36 46.52 49.83Q45.33 50.29 43.97 50.29ZM32.39 40.8Q33.01 40.8 33.47 40.75Q33.93 40.71 34.2 40.61Q33.48 39.19 32.83 38.17Q32.18 37.15 31.56 36.51Q30.94 35.86 30.31 35.55Q29.68 35.25 28.98 35.25Q27.98 35.25 27.23 35.66Q26.47 36.07 25.77 36.9Q26.46 38.17 27.43 39.02Q28.4 39.88 29.66 40.34Q30.92 40.8 32.39 40.8ZM37.26 38.72Q38.58 37.42 39.27 35.09Q39.97 32.75 39.97 29.55Q39.97 26.78 39.41 24.67Q38.85 22.55 37.82 21.09Q36.78 19.64 35.27 18.89Q33.77 18.15 31.85 18.15Q30 18.15 28.56 18.84Q27.12 19.54 26.12 20.93Q25.12 22.31 24.6 24.39Q24.08 26.46 24.08 29.22Q24.08 30.93 24.31 32.38Q24.55 33.83 25.04 35.1Q26.09 33.98 27.15 33.45Q28.22 32.91 29.66 32.91Q30.96 32.91 32.17 33.53Q33.38 34.16 34.62 35.44Q35.86 36.73 37.26 38.72Z"/></svg></span><span class="ask-fl">Ask</span></button>
-<div class="ask-pop" id="askPanel" role="dialog" aria-label="QASIMAI" data-theme="ocean" hidden><button class="ask-x" type="button" aria-label="Close the Ask box"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button><div id="askRoot"></div></div>
+<div class="ask-pop thread" id="askPanel" role="dialog" aria-label="QASIMAI" data-theme="ocean" hidden><button class="ask-x" type="button" aria-label="Close the Ask box"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button><div id="askRoot"></div></div>
 <button class="icon" id="toTop" type="button" aria-label="Return to the top of the page">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
@@ -2030,6 +2038,7 @@ const OVERVIEW = new RegExp([
 
 const INTENTS = [
   [/^\s*(who\s+(is|are)\b|tell me about (him|qasim|yourself)|introduce|what does (he|qasim) do|about (him|qasim)\s*\??\s*$)/i, ['profile', 'about']],
+  [/\bintroduc\w* (to |of )?(him|qasim|yourself)\b|\b(short|brief|quick) (bio|biography|introduction|summary|overview)\b/i, ['profile', 'about']],
   [OVERVIEW, ['about']],
   [/\bwhat\s+(did|has)\s+(he|qasim)\s+stud(y|ied)\b|\bwhere\s+did\s+(he|qasim)\s+stud(y|ied)\b|\b(his|qasim'?s)\s+(degrees?|education|qualifications?)\b|\b(undergrad\w*|bachelor'?s?|bsc|masters?|master'?s|msc)\b/i, ['background']],
   [/\b(what('s| is) new|latest|recent(ly)?|news|lately)\b/i, ['news']],
@@ -2171,7 +2180,7 @@ const OUT_OF_SCOPE = [
   /\b(married|wife|husband|girlfriend|boyfriend|partner|children|kids|family)\b/i,
   /\b(religio\w*|faith|muslim|islam\w*|christian\w*|hindu\w*|politic\w*|mosques?|church\w*|temples?|pray\w*|worship\w*|vote[sd]?|party)\b/i,
   /\b(salary|income|wages?|how much (does|do) (he|qasim) (earn|make|get paid)|paid at)\b/i,
-  /\b(phone|mobile|telephone|whats ?app|home address|where (exactly )?does he live|street)\b/i,
+  /\b(phone|mobile|telephone|whats ?app|home address|where exactly (does|do) (he|qasim|you) live|street)\b/i,
   /\b(password|student id|id number|passport|visa|nationality|citizenship)\b/i,
   /\b(medicat\w*|his health|health (conditions?|problems?|issues?)|is (he|qasim) (ill|sick|healthy|disabled)|illness|disease does he)\b/i,
   /\b(h[- ]?index|citations?|cited|impact factor)\b/i,
@@ -2233,6 +2242,8 @@ function listAnswer(kb, question) {
     let items = kb.filter((p) => p.section === sec && (!sub || p.title.startsWith(sub)));
     if (sec === 'apps' || sec === 'datasets') items = items.filter((p) => p.title !== 'Applications' && p.title !== 'Datasets');
     if (!items.length) return null;
+    const book = sec === 'publications' && kb.find((p) => p.section === 'book' && p.item);
+    if (book) items = [book, ...items];
     const named = question.split(/\s+/).slice(1).map((w) => w.replace(/[^\w-]/g, '')).filter((w) => /[A-Z]/.test(w) || /^\d{4}$/.test(w));
     const qt = tokens(named.join(' '));
     const itemTokens = items.map((p) => new Set(tokens(p.title + ' ' + p.text)));
@@ -2242,8 +2253,9 @@ function listAnswer(kb, question) {
       if (kept.length) items = kept;
     }
     const names = items.map((p) => p.item || (sub ? p.title.split(': ').slice(1).join(': ') : p.title).replace(/\s*\((certificate, PDF)\)/, ''));
+    const home = items.find((p) => p.section === sec) || items[0];
     return { kind: 'list', text: `${lead}: ${names.join('; ')}.`, items: names,
-      sources: [{ title: items[0].section, href: items[0].href, section: items[0].section }], passages: items.map((p) => p.id) };
+      sources: [{ title: home.section, href: home.href, section: home.section }], passages: items.map((p) => p.id) };
   }
   return null;
 }
@@ -2317,7 +2329,7 @@ function answer(index, kb, question, { k = 5, show = 2, only = null, min = 2.2 }
       if (named && first) sc += 0.8;
       first = false;
       sc += (h.score / hits[0].score) * 0.6 - rank * 0.05 - i * 0.01;
-      cands.push({ s, sc, p, hit, rel: h.score / hits[0].score });
+      cands.push({ s, sc, p, hit, rel: h.score / hits[0].score, i });
     });
   });
   cands.sort((a, b) => b.sc - a.sc);
@@ -2329,10 +2341,14 @@ function answer(index, kb, question, { k = 5, show = 2, only = null, min = 2.2 }
     if (picked.length && c.p !== picked[0].p && c.rel < 0.7) continue;
     picked.push(c);
   }
+  const best = picked.slice();
+  const order = [...new Set(picked.map((c) => c.p))];
+  picked.sort((x, y) => order.indexOf(x.p) - order.indexOf(y.p) || x.i - y.i);
   const sources = [];
   for (const h of hits.slice(0, 3)) { const p = byId[h.id]; if (!sources.some((x) => x.title === p.title)) sources.push({ title: p.title, href: p.href, section: p.section }); }
   const text = (premise ? "The site does not say that. Here is what it does say: " : '') + picked.map((c) => c.s.replace(/;\s*$/, '.')).join(' ');
-  const parts = picked.map((c) => ({ text: c.s.replace(/;\s*$/, '.'), title: c.p.title, href: c.p.href, section: c.p.section, id: c.p.id }));
+  const parts = picked.map((c) => ({ text: c.s.replace(/;\s*$/, '.'), title: c.p.title, href: c.p.href, section: c.p.section, id: c.p.id, rank: best.indexOf(c),
+    ...(c.p.also ? { also: c.p.also } : {}) }));
   return { kind: premise ? 'premise' : 'answer', text, parts, sources, passages: hits.map((h) => h.id) };
 }
 
@@ -2580,7 +2596,11 @@ const PHD_HELD = /\bhis (phd|doctorate)\b(?! (position|application|programme|pro
 const DIRECT = [
   { id: 'relocate', test: (q) => AUX.test(q) && RELOCATE.test(q),
     first: 'Yes, I am willing to relocate.', third: 'Yes, he is willing to relocate.',
-    quotes: (q) => [/willing to relocate/, ...(/\b(phd|doctora\w*)\b/i.test(q) ? [/^Applying for a fully funded doctoral position/] : [])] },
+    quotes: (q) => [/willing to relocate/, ...(/\b(phd|doctora\w*)\b/i.test(q) ? [/^Applying for a fully funded doctoral position/] : [])],
+    trim: (s) => { const t = s.replace(/,?\s*and willing to relocate(?=\.)/i, ''); const m = /^(I am [^,]+), ([^,]+\.)$/.exec(t); return m ? `${m[1]} and ${m[2]}` : t; } },
+  { id: 'where', test: (q) => /^\s*where\s*('?s|is|are)\s+(he|qasim)(\s+(based|located|now|living|staying|working|from|at the moment|these days|currently))?\s*[?.!]*\s*$|^\s*where\s+(does|do)\s+(he|qasim)\s+(live|stay|reside)\b|\b(which|what)\s+(city|country|place)\s+(does|do|is|are)\s+(he|qasim)\s+(live|living|based|in|stay|staying|reside)\b|\bwhere\s+(is|are)\s+(he|qasim)\s+(based|located)\b/i.test(q) ||
+      /^\s*(is|are)\s+(he|qasim)\s+(currently\s+|now\s+|still\s+)?(in|based in|living in|located in|staying in)\s+[A-Z][a-z]+|^\s*(does|do)\s+(he|qasim)\s+(live|stay|reside)\s+in\s+[A-Z][a-z]+/.test(q),
+    first: null, third: null, quotes: () => [/^I am based in /] },
   { id: 'phd', test: (q) => /^\s*(is|does|would|will|has|can|could)\s+(he|qasim)\s+(still\s+|currently\s+|now\s+|also\s+)?(looking|searching|seeking|applying|apply|applied|hoping|planning|plan|interested|open|available|want|wanting|keen|considering|consider|pursuing|pursue|going to (do|pursue|apply))\b.*\b(phd|doctora\w*|doctorate)\b/i.test(q),
     first: 'Yes, I am looking for a PhD position.', third: 'Yes, he is looking for a PhD position.', quotes: () => [/^Applying for a fully funded doctoral position/] },
   { id: 'job', test: (q) => /\bwhere\s+(does|do|is)\s+(he|qasim)\s+(work|working|employed)\b|\bwho\s+(does|do)\s+(he|qasim)\s+work\s+for\b|\b(his|qasim'?s)\s+(current\s+|present\s+)?(job|employer|employment|appointment|workplace|occupation)\b|^\s*what\s+is\s+(his|qasim'?s)\s+(current\s+|present\s+)?(role|position)\s*\??\s*$/i.test(q),
@@ -2597,7 +2617,7 @@ const DIRECT = [
 
 function quotesOf(T, re, all, next) {
   const out = [];
-  const part = (s, p) => ({ text: s.trim().replace(/;\s*$/, '.'), title: p.title, href: p.href, section: p.section, id: p.id });
+  const part = (s, p) => ({ text: s.trim().replace(/;\s*$/, '.'), title: p.title, href: p.href, section: p.section, id: p.id, ...(p.also ? { also: p.also } : {}) });
   for (const p of T.kb) {
     const ss = p.text.split(/(?<=[.;?!])\s+(?=[A-Z0-9(])/);
     for (let i = 0; i < ss.length; i++) {
@@ -2615,7 +2635,7 @@ function directReply(T, q) {
     if (!d.test(q)) continue;
     const found = d.quotes(q).map((re) => quotesOf(T, re, d.all, d.next));
     if (!found.length || found.some((f) => !f.length)) return null;
-    const parts = found.flat();
+    const parts = found.flat().map((p, i) => (d.trim && i === 0 ? { ...p, text: d.trim(p.text) } : p));
     const say = (x) => (typeof x === 'function' ? x(q) : x);
     const reply = d.first ? { first: say(d.first), third: say(d.third) } : null;
     return { kind: d.premise ? 'premise' : 'answer', direct: d.id, ...(reply ? { reply } : {}), premise: !!d.premise,
@@ -2704,11 +2724,29 @@ function respond(T, raw, opts) {
   let out = route(T, q, opts, site, aboutHim, howTo, isGeneral);
   const me = out && out.kind === 'answer' && (WHO_Q.test(short) || WHO_Q.test(q) || OVERVIEW.test(q)) ? selfOf(T) : null;
   if (me) out = { ...out, self: me, parts: (out.parts || []).filter((p) => p.id !== me.id) };
+  if (out && out.parts) out = tidy(out);
   if (out && affirms(T, q, out)) out = { ...out, reply: { first: 'Yes.', third: 'Yes.' }, text: out.kind === 'list' ? out.text : 'Yes. ' + out.text };
   return out && read.corrected ? { ...out, ...read } : out;
 }
 
-const WHO_Q = /^\s*(who\s+(are|is)\s+(you|he|qasim)\b|tell me about (yourself|him|qasim)\s*[.?]*\s*$|introduce (yourself|him)\b)/i;
+function tidy(a) {
+  const parts = a.parts || [];
+  const apps = parts.filter((p) => p.section === 'apps').map((p) => p.title.toLowerCase());
+  let kept = parts.filter((p) => !(apps.length && ((p.section === 'repositories' && apps.includes(p.title.toLowerCase())) ||
+    (p.section === 'profile' && apps.some((n) => p.text.toLowerCase().includes(n))))));
+  if (!kept.length) kept = parts;
+  const out = { ...a, parts: kept };
+  if (kept.length < parts.length && a.kind === 'answer') out.text = (a.text.startsWith('Yes. ') ? 'Yes. ' : '') + kept.map((p) => p.text).join(' ');
+  if (a.more && a.more.parts) {
+    const shown = kept.map((p) => new Set(tokens(p.text)));
+    const repeats = (t) => { const s = new Set(tokens(t)); return shown.some((x) => { let n = 0; for (const w of s) if (x.has(w)) n++; return s.size && n / s.size >= 0.6; }); };
+    const mp = a.more.parts.filter((p) => !/\s--[A-Za-z]/.test(p.text) && !repeats(p.text));
+    if (mp.length) out.more = { ...a.more, parts: mp }; else delete out.more;
+  }
+  return out;
+}
+
+const WHO_Q = /^\s*(who\s+(are|is)\s+(you|he|qasim)\b|tell me about (yourself|him|qasim)\s*[.?]*\s*$|introduce (yourself|him)\b)|\bintroduc\w* (to |of )?(him|qasim|yourself)\b|\b(short|brief|quick) (bio|biography|introduction)\b/i;
 function selfOf(T) {
   const p = T.kb.find((x) => x.section === 'own' && /^What kind of researcher are you\?/.test(x.title));
   return p ? { text: p.text.slice(p.title.length).trim(), id: p.id, title: p.title } : null;
@@ -2796,7 +2834,6 @@ function subject(s) {
 }
 
 const LABELS = [
-  [/^Repository /, 'My repository '], [/^Dataset /, 'My dataset '], [/^Application /, 'My application '],
   [/^Publication \(/, 'My publication ('], [/^Conference contribution /, 'My conference contribution '], [/^Research: /, 'My research: '],
   [/^Daily writing series /, 'My daily writing series '], [/^Book, /, 'My book, '], [/^Contact: /, 'My contact details: '],
   [/^Master's thesis\b/, "My master's thesis"], [/^Chapter (\d+) of Machine Learning for Biology\b/, 'Chapter $1 of my book Machine Learning for Biology'],
@@ -2808,6 +2845,10 @@ function firstPerson(text, part = {}) {
   if (AS_WRITTEN.has(sec)) return String(text);
   const s = String(text).trim().replace(/;\s*$/, '.');
   let m;
+  if ((m = /^Application (.+?): (An?|The) (.+)$/.exec(s))) return `${m[1]} is ${m[2].toLowerCase()} ${m[3]}`;
+  if ((m = /^Application (.+?): ([A-Z][a-z]+s) (.+)$/.exec(s))) return `${m[1]} ${m[2].toLowerCase()} ${m[3]}`;
+  if ((m = /^Application (.+?): (.+)$/.exec(s))) return `${m[1]}: ${m[2]}`;
+  if ((m = /^(?:Repository|Dataset) (.+)$/.exec(s))) return m[1];
   if (sec === 'skills') {
     const area = (/^Skills: (.+)$/.exec(title) || [])[1];
     return area ? `My ${area.toLowerCase()} skills include ${lc(s.replace(/^Skills, [^:]+:\s*/, ''))}` : s;
@@ -2860,10 +2901,10 @@ function toYou(q) {
 const LIST_LEAD = [[/^Qasim's publications/, 'My publications'], [/^His conference contributions/, 'My conference contributions'],
   [/^His applications/, 'My applications'], [/^His datasets on Hugging Face/, 'My datasets on Hugging Face'],
   [/^His honours and awards/, 'My honours and awards'], [/^His courses/, 'My courses']];
-const WHO = /^\s*(who\s+(are|is)\s+(you|he|qasim)|tell me about (yourself|him|qasim)|introduce (yourself|him))\b/i;
+const WHO = /^\s*(who\s+(are|is)\s+(you|he|qasim)|tell me about (yourself|him|qasim)|introduce (yourself|him))\b|\bintroduc\w* (to |of )?(him|qasim|yourself)\b|\b(short|brief|quick) (bio|biography|introduction)\b/i;
 
 const EMAIL = 'qasimhussain6798@gmail.com';
-const ASK_HIM = `You can ask Qasim directly at ${EMAIL}.`;
+const ASK_HIM = `You can ask me directly at ${EMAIL}.`;
 const DECLINE_FIRST = {
   offtopic: `It is not relevant to our academic discussion. ${ASK_HIM}`,
   personal: `That is not part of our academic discussion. ${ASK_HIM}`,
@@ -2875,7 +2916,7 @@ const DECLINE_FIRST = {
 const CHAT_FIRST = {
   greeting: 'Hello. Ask me about my research, publications, skills or book.',
   thanks: 'You are welcome. Ask me anything else about my work.',
-  bye: `Goodbye. You can reach Qasim at ${EMAIL}.`,
+  bye: `Goodbye. You can reach me at ${EMAIL}.`,
   clarify: 'Which of my projects do you mean? Ask about one by name, for example:',
 };
 const meta = (name) => `I am ${/^[A-Za-z][A-Za-z0-9_]{1,30}$/.test(name || '') ? name + ', ' : ''}an AI twin of Qasim Hussain. I answer from his site, ` +
@@ -2908,7 +2949,7 @@ function speak(a, voice, { q = '', name = '' } = {}) {
     name: 'Ask about Qasim', icon: '', tagline: '', placeholder: '', button: 'Ask',
     starters: ['Where does he work?', 'What has he published?', 'Which lab techniques does he know?'],
     theme: 'ocean', style: 'quote', voice: 'third', layout: 'panel', base: 'https://qasim-hussain-code.github.io/',
-    notice: true, noticeText: '', report: false, heading: true, followups: false, sources: true, compact: false, chips: true, before: null,
+    notice: true, noticeText: '', report: false, thread: false, heading: true, followups: false, sources: true, compact: false, chips: true, before: null,
   };
   const LEAD = { third: "From Qasim's site:", first: '', librarian: 'Here is what the site says:',
     friendly: 'Good question. Here is what I found on the site:', formal: 'According to the site:', terse: '' };
@@ -2958,6 +2999,9 @@ function speak(a, voice, { q = '', name = '' } = {}) {
 .aw-chipb{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--aw-line);background:var(--aw-chip);
   color:var(--aw-chipfg);cursor:pointer;text-align:left}
 .aw-out{margin-top:14px;font-size:15px;line-height:1.6}
+.aw-thread{max-height:520px;overflow:auto;position:relative;padding-right:4px}
+.aw-turn + .aw-turn{border-top:1px solid var(--aw-line);margin-top:14px;padding-top:14px}
+.aw-you{margin:0 0 8px;font-weight:600}.aw-ans > :last-child{margin-bottom:0}
 .aw-out,.aw-log,.aw-q,.aw-card,.aw-it,.aw-me{overflow-wrap:anywhere}
 .aw-out:empty{display:none}
 .aw-p{margin:0 0 8px}
@@ -2973,7 +3017,11 @@ function speak(a, voice, { q = '', name = '' } = {}) {
 .aw-more{font-size:13px;margin-top:6px}
 .aw-decl{margin:0;padding:10px 12px;border-radius:10px;background:var(--aw-soft)}
 .aw-gen{margin-top:6px}.aw-ll{font-size:13px;font-weight:600;margin:8px 0 4px;color:var(--aw-mute)}
-.aw-log{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:340px;overflow:auto}
+.aw-log{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-height:340px;overflow:auto;position:relative}
+.aw.l-chat{display:flex;flex-direction:column}.aw.l-chat .aw-form{margin-top:10px;flex:none}
+.aw-new{margin-left:auto;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--aw-line);background:transparent;color:var(--aw-fg);cursor:pointer}
+.aw-new:focus-visible{outline:2px solid var(--aw-acc);outline-offset:2px}
+.aw-it > :last-child{margin-bottom:0}.aw-hello .aw-chips{margin-top:8px}
 .aw-me{align-self:flex-end;background:var(--aw-btn);color:var(--aw-btnfg);padding:8px 12px;border-radius:14px 14px 4px 14px;max-width:85%}
 .aw-it{align-self:flex-start;background:var(--aw-soft);padding:8px 12px;border-radius:14px 14px 14px 4px;max-width:92%}
 .aw-it .aw-q{background:transparent;padding:0}
@@ -3009,7 +3057,7 @@ function speak(a, voice, { q = '', name = '' } = {}) {
     return `<a href="${esc(url)}"${tip}${href.startsWith('#') && !o.base ? '' : ' target="_blank" rel="noopener"'}>${esc(label)}</a>`;
   }
   const label = (p) => SHORT[p.section] || (p.section === 'background' || /-docs$|book-text/.test(p.section) ? p.title.split(': ')[0] : p.title);
-  const src = (o, p) => link(o, p.href, label(p), p.title);
+  const src = (o, p) => link(o, p.href, label(p), p.title) + (p.also || []).map((x) => '; ' + link(o, x.href, x.title)).join('');
 
   window.AskWidget = function (root, options) {
     injectCss();
@@ -3020,14 +3068,17 @@ function speak(a, voice, { q = '', name = '' } = {}) {
     const noticeText = o.noticeText || `${/^[A-Za-z][A-Za-z0-9_]{1,30}$/.test(o.name) ? o.name : 'This assistant'} is an AI and can make mistakes.`;
     const uid = 'aw' + Math.random().toString(36).slice(2, 8);
     const aria = o.heading === false ? `aria-label="${esc(o.name)}"` : `aria-labelledby="${uid}-n"`;
-    root.innerHTML = `<section class="aw t-${o.theme} l-${o.layout}${o.compact ? ' compact' : ''}" ${aria}>
-      ${o.heading === false ? '' : `<div class="aw-head">${o.icon ? `<span class="aw-ico" aria-hidden="true">${o.icon}</span>` : ''}<h3 class="aw-name" id="${uid}-n">${esc(o.name)}</h3>${o.layout === 'palette' ? '<span class="aw-kbd">/</span>' : ''}</div>`}
-      ${o.tagline ? `<p class="aw-tag">${esc(o.tagline)}</p>` : ''}
-      <form class="aw-form" role="search"><label class="aw-sr" for="${uid}-i">${esc(placeholder)}</label>
+    const chat = o.layout === 'chat';
+    const thread = !!o.thread && !chat;
+    const starters = o.chips && o.starters.length ? `<div class="aw-chips">${o.starters.map((s) => `<button type="button" class="aw-chipb">${esc(you(s))}</button>`).join('')}</div>` : '';
+    const welcome = `<div class="aw-it aw-hello"><p class="aw-p">${esc(first ? 'Hello. Ask me about my research, publications, skills or book.' : "Ask about Qasim's research, publications, skills or book.")}</p>${starters}</div>`;
+    const formHtml = `<form class="aw-form" role="search"><label class="aw-sr" for="${uid}-i">${esc(placeholder)}</label>
         <input class="aw-in" id="${uid}-i" type="text" autocomplete="off" placeholder="${esc(placeholder)}" maxlength="200">
-        <button class="aw-btn" type="submit" aria-label="${esc(o.button)}">${SEND}</button></form>
-      ${o.chips && o.starters.length ? `<div class="aw-chips">${o.starters.map((s) => `<button type="button" class="aw-chipb">${esc(you(s))}</button>`).join('')}</div>` : ''}
-      ${o.layout === 'chat' ? '<div class="aw-log" aria-live="polite"></div>' : '<div class="aw-out" aria-live="polite"></div>'}
+        <button class="aw-btn" type="submit" aria-label="${esc(o.button)}">${SEND}</button></form>`;
+    root.innerHTML = `<section class="aw t-${o.theme} l-${o.layout}${o.compact ? ' compact' : ''}" ${aria}>
+      ${o.heading === false ? '' : `<div class="aw-head">${o.icon ? `<span class="aw-ico" aria-hidden="true">${o.icon}</span>` : ''}<h3 class="aw-name" id="${uid}-n">${esc(o.name)}</h3>${o.layout === 'palette' ? '<span class="aw-kbd">/</span>' : ''}${chat || thread ? `<button type="button" class="aw-new"${thread ? ' hidden' : ''}>New chat</button>` : ''}</div>`}
+      ${o.tagline ? `<p class="aw-tag">${esc(o.tagline)}</p>` : ''}
+      ${chat ? `<div class="aw-log" aria-live="polite">${welcome}</div>${formHtml}` : `${formHtml}${starters}<div class="aw-out${thread ? ' aw-thread' : ''}" aria-live="polite"></div>`}
       ${o.notice ? `<p class="aw-note"${o.notice === 'answer' ? ' hidden' : ''}>${esc(noticeText)}${o.report ? ` If an answer is wrong, <a href="mailto:${EMAIL}">tell Qasim</a>.` : ''}</p>` : ''}
     </section>`;
     const box = root.querySelector('.aw'), form = box.querySelector('form'), input = box.querySelector('input');
@@ -3040,7 +3091,7 @@ function speak(a, voice, { q = '', name = '' } = {}) {
     }
     function partsHtml(parts, style) {
       if (!parts.length) return '';
-      if (style === 'sentence') return `<p class="aw-p">${esc(parts[0].text)}</p><p class="aw-more">${link(o, parts[0].href, 'Read it where it stands')}</p>`;
+      if (style === 'sentence') { const top = parts.find((p) => p.rank === 0) || parts[0]; return `<p class="aw-p">${esc(top.text)}</p><p class="aw-more">${link(o, top.href, 'Read it where it stands')}</p>`; }
       if (style === 'bullets') return `<ul class="aw-list">${parts.map((p) => `<li>${esc(p.text)} <span class="aw-qt">(${src(o, p)})</span></li>`).join('')}</ul>`;
       if (style === 'cards') return parts.map((p) => `<div class="aw-card"><span class="aw-qt">${src(o, p)}</span>${esc(p.text)}</div>`).join('');
       if (style === 'plain') return `<p class="aw-p">${esc(parts.map((p) => p.text).join(' '))}</p>${o.sources ? `<p class="aw-src">Sources: ${parts.map((p) => src(o, p)).join('; ')}</p>` : ''}`;
@@ -3113,25 +3164,45 @@ function speak(a, voice, { q = '', name = '' } = {}) {
       if (a.corrected) h = `<p class="aw-ll">Read as: ${esc(a.corrected)}</p>` + h;
       return h;
     }
-    function show(q, h, a) {
+    const waiting = `<p class="aw-wait" role="status">${first ? 'Reading my site, repositories and book...' : 'Reading the site, repositories and book...'}</p>`;
+    function toQuestion(el) { const pane = log || out; if (el && pane) pane.scrollTop = Math.max(0, el.offsetTop - 6); }
+    function show(q, h, a, slot) {
       const note = box.querySelector('.aw-note'); if (note) note.hidden = false;
       const rep = o.report && box.querySelector('.aw-note a');
       if (rep && a) rep.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Ask box: a wrong answer')}&body=${encodeURIComponent(`Question: ${q}\n\nAnswer shown: ${(a.text || a.title || '').slice(0, 600)}\n\nWhat is wrong:`)}`;
-      if (log) {
-        log.insertAdjacentHTML('beforeend', `<div class="aw-me">${esc(q)}</div><div class="aw-it">${h}</div>`);
-        log.scrollTop = log.scrollHeight;
+      if (slot) {
+        slot.innerHTML = h; slot.classList.remove('aw-pending');
+        toQuestion(log ? slot.previousElementSibling : slot.parentElement);
       } else out.innerHTML = h;
     }
     function render(q) {
+      let slot = null;
+      if (log) {
+        log.querySelectorAll('.aw-chips').forEach((c) => c.remove());
+        log.insertAdjacentHTML('beforeend', `<div class="aw-me">${esc(q)}</div><div class="aw-it aw-pending">${waiting}</div>`);
+        slot = log.lastElementChild;
+        toQuestion(slot.previousElementSibling);
+      } else if (thread) {
+        out.querySelectorAll('.aw-chips').forEach((c) => c.remove());
+        out.insertAdjacentHTML('beforeend', `<div class="aw-turn"><p class="aw-you">${esc(q)}</p><div class="aw-ans aw-pending">${waiting}</div></div>`);
+        slot = out.lastElementChild.querySelector('.aw-ans');
+        toQuestion(out.lastElementChild);
+        if (fresh) fresh.hidden = false;
+      }
       const ready = o.before ? o.before() : null;
       if (ready && typeof ready.then === 'function') {
-        if (out) out.innerHTML = `<p class="aw-wait" role="status">${first ? 'Reading my site, repositories and book...' : 'Reading the site, repositories and book...'}</p>`;
-        Promise.race([ready, new Promise((r) => setTimeout(r, 5000))]).catch(() => null).then(() => { const a = answerFor(q); if (a) show(q, html(q, a), a); });
+        if (out && !slot) out.innerHTML = waiting;
+        Promise.race([ready, new Promise((r) => setTimeout(r, 5000))]).catch(() => null).then(() => { const a = answerFor(q); if (a) show(q, html(q, a), a, slot); });
         return;
       }
       const a = answerFor(q);
-      if (a) show(q, html(q, a), a);
+      if (a) show(q, html(q, a), a, slot);
     }
+    const fresh = box.querySelector('.aw-new');
+    if (fresh) fresh.addEventListener('click', () => {
+      if (log) log.innerHTML = welcome; else { out.innerHTML = ''; fresh.hidden = true; }
+      lastId = null; input.value = ''; input.focus();
+    });
     form.addEventListener('submit', (e) => { e.preventDefault(); const q = input.value.trim(); if (q) { render(q); if (log) input.value = ''; } });
     box.addEventListener('click', (e) => {
       const b = e.target.closest('.aw-chipb'); if (!b) return;
@@ -3158,7 +3229,7 @@ window.buildTwin=buildTwin;window.ask=ask;window.speak=speak;window.toYou=toYou;
     json('data/askme-site.json').then(function(k){
       kb=k;T=buildTwin({kb:kb,deep:[],cards:[]});
       window.AskMe={ask:function(q,o){return ask(T,q,o);},speak:speak,toYou:toYou};
-      var cfg={"base": "", "name": "QASIMAI", "voice": "first", "style": "bullets", "theme": "ocean", "followups": true, "starters": ["What is his research about?", "What has he published?", "Is he looking for a PhD?"]};cfg.icon="<svg viewBox=\"0 0 64 64\" width=\"22\" height=\"22\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"32\" cy=\"32\" r=\"29\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\"/><path fill=\"currentColor\" d=\"M43.97 50.29Q42.3 50.29 40.89 49.56Q39.48 48.83 38.17 47.22Q36.86 45.62 35.5 43.05Q34.66 43.27 33.77 43.39Q32.88 43.5 31.95 43.5Q28.03 43.5 25.16 41.8Q22.29 40.1 20.74 37.07Q19.19 34.04 19.19 30.01Q19.19 25.5 20.82 22.26Q22.45 19.01 25.41 17.26Q28.38 15.5 32.38 15.5Q36.14 15.5 38.96 17.13Q41.77 18.75 43.35 21.75Q44.93 24.74 44.93 28.82Q44.93 33.04 43.42 36.32Q41.91 39.6 39.1 41.47Q40.37 43.25 41.37 44.32Q42.38 45.39 43.32 45.87Q44.25 46.35 45.19 46.35Q46.6 46.35 47.77 45.93Q48.94 45.5 50.28 44.5L51.15 45.75Q49.99 47.36 48.85 48.36Q47.71 49.36 46.52 49.83Q45.33 50.29 43.97 50.29ZM32.39 40.8Q33.01 40.8 33.47 40.75Q33.93 40.71 34.2 40.61Q33.48 39.19 32.83 38.17Q32.18 37.15 31.56 36.51Q30.94 35.86 30.31 35.55Q29.68 35.25 28.98 35.25Q27.98 35.25 27.23 35.66Q26.47 36.07 25.77 36.9Q26.46 38.17 27.43 39.02Q28.4 39.88 29.66 40.34Q30.92 40.8 32.39 40.8ZM37.26 38.72Q38.58 37.42 39.27 35.09Q39.97 32.75 39.97 29.55Q39.97 26.78 39.41 24.67Q38.85 22.55 37.82 21.09Q36.78 19.64 35.27 18.89Q33.77 18.15 31.85 18.15Q30 18.15 28.56 18.84Q27.12 19.54 26.12 20.93Q25.12 22.31 24.6 24.39Q24.08 26.46 24.08 29.22Q24.08 30.93 24.31 32.38Q24.55 33.83 25.04 35.1Q26.09 33.98 27.15 33.45Q28.22 32.91 29.66 32.91Q30.96 32.91 32.17 33.53Q33.38 34.16 34.62 35.44Q35.86 36.73 37.26 38.72Z\"/></svg>";cfg.before=function(){return done?null:more();};
+      var cfg={"base": "", "name": "QASIMAI", "voice": "first", "style": "bullets", "theme": "ocean", "followups": true, "starters": ["What is his research about?", "What has he published?", "Is he looking for a PhD?"], "thread": true};cfg.icon="<svg viewBox=\"0 0 64 64\" width=\"22\" height=\"22\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"32\" cy=\"32\" r=\"29\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\"/><path fill=\"currentColor\" d=\"M43.97 50.29Q42.3 50.29 40.89 49.56Q39.48 48.83 38.17 47.22Q36.86 45.62 35.5 43.05Q34.66 43.27 33.77 43.39Q32.88 43.5 31.95 43.5Q28.03 43.5 25.16 41.8Q22.29 40.1 20.74 37.07Q19.19 34.04 19.19 30.01Q19.19 25.5 20.82 22.26Q22.45 19.01 25.41 17.26Q28.38 15.5 32.38 15.5Q36.14 15.5 38.96 17.13Q41.77 18.75 43.35 21.75Q44.93 24.74 44.93 28.82Q44.93 33.04 43.42 36.32Q41.91 39.6 39.1 41.47Q40.37 43.25 41.37 44.32Q42.38 45.39 43.32 45.87Q44.25 46.35 45.19 46.35Q46.6 46.35 47.77 45.93Q48.94 45.5 50.28 44.5L51.15 45.75Q49.99 47.36 48.85 48.36Q47.71 49.36 46.52 49.83Q45.33 50.29 43.97 50.29ZM32.39 40.8Q33.01 40.8 33.47 40.75Q33.93 40.71 34.2 40.61Q33.48 39.19 32.83 38.17Q32.18 37.15 31.56 36.51Q30.94 35.86 30.31 35.55Q29.68 35.25 28.98 35.25Q27.98 35.25 27.23 35.66Q26.47 36.07 25.77 36.9Q26.46 38.17 27.43 39.02Q28.4 39.88 29.66 40.34Q30.92 40.8 32.39 40.8ZM37.26 38.72Q38.58 37.42 39.27 35.09Q39.97 32.75 39.97 29.55Q39.97 26.78 39.41 24.67Q38.85 22.55 37.82 21.09Q36.78 19.64 35.27 18.89Q33.77 18.15 31.85 18.15Q30 18.15 28.56 18.84Q27.12 19.54 26.12 20.93Q25.12 22.31 24.6 24.39Q24.08 26.46 24.08 29.22Q24.08 30.93 24.31 32.38Q24.55 33.83 25.04 35.1Q26.09 33.98 27.15 33.45Q28.22 32.91 29.66 32.91Q30.96 32.91 32.17 33.53Q33.38 34.16 34.62 35.44Q35.86 36.73 37.26 38.72Z\"/></svg>";cfg.before=function(){return done?null:more();};
       AskWidget(root,cfg);
       more();
       var inp=root.querySelector('.aw-in');if(inp&&!pop.hidden)inp.focus();

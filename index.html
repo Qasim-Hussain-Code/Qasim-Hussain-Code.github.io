@@ -716,6 +716,8 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 .ask-pop{position:fixed;right:18px;bottom:80px;z-index:61;width:min(430px,calc(100vw - 36px));max-height:min(660px,calc(100vh - 110px));
   overflow:auto;border-radius:18px;background:#FFFFFF;box-shadow:0 24px 60px rgba(8,47,73,.30)}
 .ask-pop[data-theme=ocean]{background:#075985}.ask-pop[data-theme=ink]{background:#0B1B26}
+/* (closed means not drawn at all: the display:flex of a thread would otherwise keep a hidden box on the screen) */
+.ask-pop[hidden]{display:none!important}
 .ask-pop .aw{border:0;border-radius:0}
 .ask-pop.drawer{top:0;right:0;bottom:0;width:min(440px,100vw);max-height:none;border-radius:0}
 .ask-pop.chat{height:min(660px,calc(100vh - 110px));overflow:hidden}.ask-pop.chat.drawer{height:auto}

@@ -3547,7 +3547,8 @@ window.buildTwin=buildTwin;window.ask=ask;window.speak=speak;window.toYou=toYou;
   fab.addEventListener('click',function(){pop.hidden?openAsk():closeAsk(true);});
   pop.querySelector('.ask-x').addEventListener('click',function(){if(W&&W.reset)W.reset();closeAsk(true);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pop.hidden)closeAsk(true);});
-  document.addEventListener('click',function(e){if(!pop.hidden&&!pop.contains(e.target)&&!fab.contains(e.target)&&!greet.contains(e.target))closeAsk(false);});
+  document.addEventListener('click',function(e){var path=e.composedPath?e.composedPath():[];function inside(el){return path.indexOf(el)>=0||el.contains(e.target);}
+    if(!pop.hidden&&!inside(pop)&&!inside(fab)&&!inside(greet))closeAsk(false);});
   greet.querySelector('.ask-gt').addEventListener('click',function(){openAsk();});
   greet.querySelector('.ask-gx').addEventListener('click',function(){quiet();fab.focus();});
   if(!flag(sessionStorage,'askme-hint')&&!flag(localStorage,'askme-used'))setTimeout(function(){

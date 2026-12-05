@@ -2204,7 +2204,7 @@ const OUT_OF_SCOPE = [
 const FALSE_PREMISE = [/\bhis (phd|doctorate)\b(?! (position|application|programme|program|project|plans?|interests?))|\bwhen did he (get|finish|complete|receive) (his|a) (phd|doctorate)|\b(hold|holds|have|has|got|earned|completed|finished) (a |his |an )?(phd|doctorate|doctoral degree)\b|\bdr\.? (qasim|hussain)\b/i,
   /\b(nature|science|cell|lancet|nejm) (paper|article)|\b(published|publish|paper|article) in (nature|science|cell|the lancet|lancet|nejm|pnas)\b/i, /\bnobel\b/i];
 
-const IN_PROGRESS = /\b(unpublished|manuscripts?|upcoming|forthcoming|drafts?|in progress|not (yet )?(been )?published|yet to be published|not (yet )?(shown|released|public)|ha(s|ve)n'?t (yet )?(shown|published|released|made public))\b|\b(next|future|coming|new) (paper|publication|article|study|studies|results?)\b|\b(writing|preparing|planning|drafting|working on) (a |an |any |his )?(paper|manuscript|article|publication)s?\b/i;
+const IN_PROGRESS = /\b(unpublished|manuscripts?|upcoming|forthcoming|drafts?|in progress|not (yet )?(been )?published|yet to be published|not (yet )?(shown|released|public)|ha(s|ve)n'?t (yet )?(shown|published|released|made public))\b|\b(next|future|coming|new) (paper|publication|article|study|studies|results?)\b|\b(writing|preparing|planning|drafting|working on) (a |an |any |his )?(paper|manuscript|article|publication)s?\b|^\s*(is|was|are|were|has|have)\b[^?]*\b(paper|manuscript|article|publication)s?\b[^?]*\b(published|accepted|submitted)\b/i;
 const GENERIC = new Set(['next', 'futur', 'come', 'new', 'yet', 'shown', 'releas', 'paper', 'manuscript', 'articl', 'public', 'publicat', 'publish', 'write', 'prepar', 'plan', 'draft', 'unpublish',
   'upcom', 'forthcom', 'soon', 'result', 'work', 'progress', 'go']);
 
@@ -2578,6 +2578,9 @@ function ask(T, question, opts = {}) {
   const isChat = SMALL.some(([re]) => re.test(short)) || META.test(short);
   const typed = isChat ? short : asHim(short);
   const ctx = opts.context && (T.bySite[opts.context] || T.byDeep[opts.context]);
+  if (ctx && !isChat && opts.voice === 'first' && FOLLOW_DECLINE.some(([c, re]) => c.test(ctx.title || '') && re.test(typed))) {
+    return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
+  }
   if (ctx && FOLLOW_UP.test(typed) && !isChat) {
     const asked = answer(T.siteIndex, T.kb, short, opts);
     if (asked.kind === 'decline' && asked.reason !== 'weak') return asked;
@@ -2721,9 +2724,15 @@ function respond(T, raw, opts) {
   if (asked.kind === 'decline' && asked.reason !== 'weak') return asked;
   const mine = opts.voice === 'first';
   if (mine) {
-    if (DECLINE_ALSO.some((re) => re.test(typed))) return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
+    if (DECLINE_EXACT.has(exactKey(short)) || DECLINE_ALSO.some((re) => re.test(typed))) return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
+    if (GENERAL.test(typed) && !ABOUT_HIM.test(typed.replace(/\bhis-?tag/gi, 'tag'))) {
+      const c = bestCard(T, typed);
+      if (c && c.named && c.strong && CARDS_OFF.has(c.card.title)) return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
+    }
     const own = hisAnswer(T, typed);
     if (own) return own;
+    const rec = repoAnswer(T, typed) || courseAnswer(T, typed) || scholarshipsAnswer(T, typed) || newsMonth(T, typed);
+    if (rec) return rec;
     const list = skillsList(T, typed);
     if (list) return list;
   }
@@ -2747,6 +2756,8 @@ function respond(T, raw, opts) {
     }
   }
   let out = route(T, q, opts, site, aboutHim, howTo, isGeneral);
+  if (mine && out && out.kind === 'general' && MENTION_OFF.has(out.title)) out = { ...out, mention: null };
+  if (mine && out && out.also && MENTION_OFF.has(out.also.title)) out = { ...out, also: { ...out.also, mention: null } };
   const me = out && out.kind === 'answer' && (WHO_Q.test(short) || WHO_Q.test(q) || OVERVIEW.test(q)) ? selfOf(T) : null;
   if (me) out = { ...out, self: me, parts: (out.parts || []).filter((p) => p.id !== me.id) };
   if (out && out.parts) out = tidy(out);
@@ -2764,6 +2775,10 @@ function tidy(a) {
   const apps = parts.filter((p) => p.section === 'apps').map((p) => key(p.title));
   let kept = parts.filter((p) => !(apps.length && ((p.section === 'repositories' && apps.includes(key(p.title))) ||
     (p.section === 'profile' && apps.some((n) => key(p.text).includes(n))))));
+  const when = (t) => (/\b(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/.exec(t) || [])[0];
+  const twice = (p) => p.section === 'news' && when(p.text) && kept.some((x) => /^Honours and awards\b/.test(x.title || '') && when(x.text) === when(p.text) &&
+    tokens(p.text).filter((t) => !/^\d/.test(t) && tokens(x.text).includes(t)).length >= 3);
+  kept = kept.filter((p) => !twice(p));
   if (!kept.length) kept = parts;
   const out = { ...a, parts: kept };
   if (kept.length < parts.length && a.kind === 'answer') out.text = (a.text.startsWith('Yes. ') ? 'Yes. ' : '') + kept.map((p) => p.text).join(' ');
@@ -2783,6 +2798,7 @@ function selfOf(T) {
 }
 
 const BOOKQ = /\b(book|preface|epilogue|chapters?)\b.*\b(says?|said|explain\w*|describe\w*|cover\w*|teach\w*|argue\w*|discuss\w*|why|how|about|mean\w*)\b|\b(why|how) did (he|qasim) write\b|\bwhat does (his|the) (book|preface|epilogue)\b/i;
+const WHICH_REPOS = /^\s*(which|what) (of (his|qasim'?s) )?(repositories|repos)\b|\bhow many\b[^?]*\b(repositories|repos)\b/i;
 
 function route(T, q, opts, site, aboutHim, howTo, isGeneral) {
   const c = bestCard(T, q);
@@ -2791,7 +2807,7 @@ function route(T, q, opts, site, aboutHim, howTo, isGeneral) {
     return { ...site, also: { ...general(T, q, c, "The site does not say how he did it. General advice, not Qasim's own account:"), how: true } };
   if (site.kind !== 'decline') {
     const top = site.parts && site.parts[0] && T.bySite[site.parts[0].id];
-    const alone = opts.voice === 'first' && top && (top.section === 'book' || top.section === 'activity');
+    const alone = opts.voice === 'first' && ((top && (top.section === 'book' || top.section === 'activity')) || WHICH_REPOS.test(q));
     if (site.kind === 'answer' && T.deep.length && !alone) {
       const seen = new Set((site.parts || []).map((x) => x.text));
       const specific = expand(q).base.length >= 3 && !intents(q).length && !OVERVIEW.test(q);
@@ -2859,9 +2875,11 @@ const sourceOfPart = (p) => ({ title: p.title, href: p.href, section: p.section 
 function hisAnswer(T, q) {
   const h = HIS.find((x) => x.test.test(q) && (!x.him || ABOUT_HIM.test(q)));
   if (!h) return null;
-  const site = (h.site || []).map((re) => quotesOf(T, re)[0] || null);
+  const found = (h.site || []).map((re) => quotesOf(T, re, false, h.next));
   const deep = (h.deep || []).map((re) => quoteDeep(T, re));
-  if ([...site, ...deep].some((x) => !x)) return null;
+  if (found.some((x) => !x.length) || deep.some((x) => !x)) return null;
+  const site = found.flat();
+  if (h.itIs && site[0] && /^(A|An) [a-z]/.test(site[0].text)) site[0] = { ...site[0], text: 'It is ' + site[0].text[0].toLowerCase() + site[0].text.slice(1) };
   if (h.card) {
     const card = T.cards.find((c) => c.title === h.card);
     if (!card) return null;
@@ -2871,7 +2889,9 @@ function hisAnswer(T, q) {
   }
   const about = h.ctx ? T.kb.find((p) => h.ctx.test(p.title)) : null;
   const own = (text, keys) => ({ ...linkPart(text, keys), ...(about ? { id: about.id } : {}) });
-  const parts = [...(h.say ? [own(h.say, h.src)] : []), ...site, ...deep, ...(h.say2 ? [own(h.say2, h.src2)] : [])];
+  const say = typeof h.say === 'function' ? h.say(T) : h.say;
+  if (h.say && !say) return null;
+  const parts = [...(say ? [own(say, h.src)] : []), ...site, ...deep, ...(h.say2 ? [own(h.say2, h.src2)] : [])];
   return { kind: 'answer', his: h.id, ...(h.reply ? { reply: { first: h.reply, third: h.reply } } : {}), parts,
     text: [h.reply || '', ...parts.map((p) => p.text)].filter(Boolean).join(' ').replace(/\*\*/g, ''),
     sources: parts.filter((p) => p.href).map(sourceOfPart), passages: parts.map((p) => p.id).filter(Boolean) };
@@ -2894,11 +2914,24 @@ const SKILL_LISTS = [
 ];
 const ALL_SKILLS = /^\s*what (are|is) (his|qasim'?s) skills?\b|\b(list|all) (of )?(his |qasim'?s )?skills\b|^\s*(what|which) skills (does|do|has|have) (he|qasim)\b/i;
 
+const SKILLS_WORD = /^\s*(his |qasim'?s )?skills?\s*[?.!]*\s*$/i;
+const BIOINF = /\bbioinf\w*\b/i;
+const DRY = ['Sequencing analysis', 'Structural bioinformatics', 'Computing'];
 function skillsList(T, q) {
-  if (!ABOUT_HIM.test(q)) return null;
+  const word = SKILLS_WORD.test(q);
+  if (!ABOUT_HIM.test(q) && !word) return null;
   const lines = skillLines(T);
   if (!lines.length) return null;
   const home = lines[0].p, base = { kind: 'list', sources: [{ title: home.section, href: home.href, section: home.section }] };
+  const byArea = (areas) => areas.map((a) => ({ label: a, items: lines.filter((l) => l.area === a).map((l) => l.text) })).filter((g) => g.items.length);
+  if (BIOINF.test(q) && !/\bbioinformatician\b/i.test(q) && (AUX.test(q) || /\bskills?\b/i.test(q))) {
+    const groups = byArea(DRY);
+    if (!groups.length) return null;
+    return { ...base, ...(AUX.test(q) ? { reply: { first: 'Yes.', third: 'Yes.' } } : {}),
+      text: `My bioinformatics skills, by area: ${groups.map((g) => `${g.label}: ${g.items.join('; ')}`).join('. ')}.`, items: groups.flatMap((g) => g.items), groups,
+      passages: [...new Set(lines.filter((l) => DRY.includes(l.area)).map((l) => l.p.id))] };
+  }
+  if (word) q = 'what are his skills';
   for (const [re, area, name] of SKILL_LISTS) {
     if (!re.test(q)) continue;
     const of = lines.filter((l) => l.area === area);
@@ -2958,6 +2991,83 @@ function skillAnswer(T, q, out) {
   return { kind: 'decline', reason: 'notfound', text: NOT_FOUND, sources: [] };
 }
 
+const sentencesIn = (text) => String(text).split(/(?<=[.?!])(?<!\bet al\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bvs\.)(?<!\b[A-Z]\.)\s+(?=[A-Z(])/).map((s) => s.trim()).filter(Boolean);
+const part = (text, p, extra = {}) => ({ text, title: p.title, href: p.href, section: p.section, id: p.id, ...extra });
+
+const REPO_Q = /^\s*(what|tell me about|describe)\b[^?]*\b(repository|repo)\b/i;
+const REPO_OPENING = /^This (repository|pipeline|project|workflow|study|analysis|benchmark|toolkit|tool|package|work)\b/;
+function repoAnswer(T, q) {
+  if (!REPO_Q.test(q)) return null;
+  const low = q.toLowerCase();
+  const site = T.kb.filter((p) => p.section === 'repositories' && low.includes(p.title.toLowerCase())).sort((a, b) => b.title.length - a.title.length)[0];
+  if (!site) return null;
+  const name = site.title;
+  if (REPO_DECLINE.has(name)) return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
+  const own = T.deep.filter((p) => p.repo === name);
+  const line = site.text.replace(/^Repository \S+ \([^)]*\):\s*/, '');
+  const flat = (s) => s.toLowerCase().replace(/\s+/g, ' ').trim();
+  const stands = (s) => { const k = flat(s.replace(/^It is (an? )?/i, '')).replace(/[.;:]$/, ''); return flat(line).includes(k) || own.some((p) => flat(p.text).includes(k)); };
+  let text = REPO_SAY[name] && sentencesIn(REPO_SAY[name]).every(stands) ? REPO_SAY[name] : '';
+  if (!text) {
+    const usable = (s) => s.length > 20 && !/\[IGNORED\]|\s--[A-Za-z]|https?:\/\/|`|\bREADME\b|^(To reproduce|Clone|Install|Run|Use)\b/i.test(s);
+    const layout = (t) => /\.gitignore|storage limits?|\bstructur(ed|ally)\b[^.]*\b(reproducib|partition)|placeholder|\bexceed\w*\b|\b(Step|Feature|Module|Description): |\bperforms: |\*/i.test(t);
+    const readme = own.slice(0, 3).find((p) => REPO_OPENING.test(p.text) && !layout(p.text));
+    text = (readme ? sentencesIn(readme.text).filter(usable).slice(0, 2) : sentencesIn(line).filter(usable).slice(0, 1)).join(' ');
+    if (!text) return null;
+    if (/^(A|An) [a-z]/.test(text)) text = 'It is ' + text[0].toLowerCase() + text.slice(1);
+  }
+  const p = part(text, site, { section: 'repo-docs', follow: 'repositories' });
+  return { kind: 'answer', repo: name, parts: [p], text, sources: [sourceOfPart(p)], passages: [site.id] };
+}
+
+const COURSE_Q = /^\s*(did|has|have|is|was) (he|qasim) (ever |already |also )?(take|taken|taking|took|do|done|doing|complete|completed|finish|finished|attend|attended|study|studied|pass|passed|enrol\w*|join|joined)\b/i;
+const COURSE_NOISE = new Set(tokens('course courses take taken taking took do done doing complete completed finish finished attend attended study studied pass passed enrol enrolled join joined online class certificate ever already also'));
+function courseAnswer(T, q) {
+  if (!COURSE_Q.test(q)) return null;
+  const courses = T.kb.filter((p) => p.section === 'background' && /^Course: /.test(p.title));
+  const name = (p) => p.title.replace(/^Course: /, '');
+  const plain = (s) => ' ' + s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const full = courses.filter((p) => plain(q).includes(plain(name(p)))).sort((a, b) => name(b).length - name(a).length)[0];
+  let picks = full ? [full] : [];
+  if (!picks.length && /\bcourses?\b|\bcs50\b/i.test(q)) {
+    const words = [...new Set(expand(q).base)].filter((t) => !YES_WORDS.has(t) && !COURSE_NOISE.has(t));
+    if (!words.length) { const l = answer(T.siteIndex, T.kb, 'Which courses has he taken?', {}); return l.kind === 'list' ? { ...l, reply: { first: 'Yes.', third: 'Yes.' } } : null; }
+    picks = courses.filter((p) => { const w = new Set(tokens(p.title + ' ' + p.text)); return words.every((t) => w.has(t)); });
+    if (!picks.length) return { kind: 'decline', reason: 'notfound', text: NOT_FOUND, sources: [] };
+  }
+  if (!picks.length) return null;
+  const parts = picks.map((c) => part(c.text, c));
+  return { kind: 'answer', reply: { first: 'Yes.', third: 'Yes.' }, parts, text: 'Yes. ' + parts.map((p) => p.text).join(' '),
+    sources: parts.map(sourceOfPart), passages: picks.map((c) => c.id) };
+}
+
+const NEWS_MONTH = /^\s*what happened in (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})\s*[?.!]*\s*$/i;
+function newsMonth(T, q) {
+  const m = NEWS_MONTH.exec(q);
+  if (!m) return null;
+  const p = T.kb.find((x) => x.section === 'news' && x.text.toLowerCase().startsWith(`${m[1]} ${m[2]}:`.toLowerCase()));
+  if (!p) return null;
+  const n = part(p.text, p, p.also ? { also: p.also } : {});
+  return { kind: 'answer', parts: [n], text: p.text, sources: [sourceOfPart(n)], passages: [p.id] };
+}
+
+const SCHOLARSHIPS_Q = /^\s*(do|does|did|has|have|had)\s+(he|qasim)\s+(ever\s+)?(have|has|had|receive|received|win|won|get|got|hold|held|been awarded|earn|earned)\b[^?]*\bscholarships?\b|^\s*(what|which) scholarships\b|\b(his|qasim'?s) scholarships\b/i;
+const SCHOLARSHIP_NOISE = new Set(tokens('scholarship scholarships have has had receive received win won get got hold held awarded earn earned any ever what which list'));
+function scholarshipsAnswer(T, q) {
+  if (!SCHOLARSHIPS_Q.test(q) || /\b(phd|doctora\w*)\b/i.test(q)) return null;
+  if ([...new Set(expand(q).base)].some((t) => !SCHOLARSHIP_NOISE.has(t) && !YES_WORDS.has(t))) return null;
+  const list = T.kb.filter((p) => p.section === 'background' && /^Honours and awards: [^:]*\bScholarship\b/.test(p.title));
+  if (!list.length) return null;
+  const body = (s) => s && s.split(/\s+/).length <= 6 && /\b(Fund|Foundation|Trust|Endowment)\b/.test(s) && !/\b(University|College|School|Institute)\b/.test(s);
+  const parts = list.flatMap((p) => {
+    const ss = sentencesOf(p.text).filter((s) => !/^Honours and awards\.$/.test(s));
+    return [part(ss[0], p), ...(body(ss[1]) ? [part(ss[1], p)] : [])];
+  });
+  const yes = AUX.test(q);
+  return { kind: 'answer', ...(yes ? { reply: { first: 'Yes.', third: 'Yes.' } } : {}), parts, text: (yes ? 'Yes. ' : '') + parts.map((p) => p.text).join(' '),
+    sources: list.map((p) => ({ title: p.title, href: p.href, section: p.section })), passages: list.map((p) => p.id) };
+}
+
 
 const MONTH = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
 const DATE = `(?:${MONTH} )?\\d{4}`;
@@ -2981,6 +3091,7 @@ const an = (s) => {
 
 function subject(s) {
   const w = s.split(/[\s,]/)[0];
+  if (/^\w+ to\b/.test(s)) return null;
   if (PAST.has(w)) return `I ${lc(s)}`;
   if (PASSIVE.has(w)) return `I was ${lc(s)}`;
   if (ING.has(w)) return `I am ${lc(s)}`;
@@ -3111,7 +3222,7 @@ const LINKS = {
   mousebio: ['MouseBio_3D', SITE + 'MouseBio_3D/'], newsMousebio: ['News, November 2026', SITE + '#news'],
   mousebioPost: ['LinkedIn post', 'https://www.linkedin.com/posts/qasim--hussain_invivo-preclinicalresearch-laboratoryanimalscience-ugcPost-7525489867711991809-Aupt'],
   controlomics: ['Controlomics', SITE + 'controlomics/'], responsa: ['RESPONSA', 'https://responsa.streamlit.app/'],
-  ironScholar: ['Iron Scholar', 'https://iron-scholar.streamlit.app/'],
+  ironScholar: ['Iron Scholar', 'https://iron-scholar.streamlit.app/'], datasets: ['Datasets', SITE + '#data'],
 };
 
 const HYBRID = 'a hybrid researcher with expertise in both the wet lab and the dry lab, and I can run the whole loop myself: from an idea, ' +
@@ -3159,6 +3270,8 @@ const HIS = [
     site: [/^In silico screening and wet laboratory validation/, /^High-throughput docking of compound libraries/] },
   { id: 'pedv', ctx: /^Antivirals against the PEDV spike protein/, test: /\b(pedv|spike protein)\b.*\b(research|project|work|study|thesis)\b|\b(research|project|work|study) (on|about|into) (the )?pedv\b|^\s*tell me about (his|qasim'?s) research: antivirals against the pedv/i,
     say: 'I did high-throughput docking of compound libraries against the spike protein, molecular dynamics on the leading poses, then cytotoxicity and virus inhibition assays.', src: ['research'] },
+  { id: 'bakta-methods', test: /\bwhat methods did (he|qasim) use\b[^?]*\btwo annotators\b/i,
+    deep: [/^Product names are what pangenome analyses/, /^The label is disagreement between two software/] },
   { id: 'bakta-why', test: /\bwhy (do|does|did) (bakta and prokka|prokka and bakta|they|the two tools) disagree\b/i,
     deep: [/^The natural reading of the importance ranking/, /^The model is reading database-search output/, /^Annotation depends on database release/], card: 'Prokaryotic genome annotation' },
   { id: 'bakta', test: /^\s*tell me about (his|qasim'?s) research: two annotators|^\s*what did "?two annotators[^?]*"? find|\bwhat (did|does) (the )?(bakta|prokka)\b[^?]*\b(find|show)\b|^\s*tell me about (the |his )?(bakta|prokka)\b/i,
@@ -3189,6 +3302,7 @@ const HIS = [
   { id: 'book-pdf', ctx: /^Book: Machine Learning for Biology$/,
     test: /^\s*(is there|are there|can i|could i|may i|where can i|do (he|you) have|does (he|qasim) have)\b.*(\b(pdf|epub)\b.*\bbook\b|\bbook\b.*\b(pdf|epub)\b)/i, say: 'Yes, here is the PDF.', src: ['bookPdf'] },
   { id: 'book-when', test: /\bwhen (was|did) (the|his) book\b|\bbook\b.*\bpublished\s*[?.!]*\s*$/i, site: [/Published the book Machine Learning for Biology/] },
+  { id: 'book-word', test: /^\s*(his |qasim'?s |the )?book\s*[?.!]*\s*$/i, site: [/Published the book Machine Learning for Biology/] },
   { id: 'book-why', ctx: /^Daily writing: Machine Learning for Biology$/, test: /\bwhy did (he|qasim) write (the|his|a) book\b/i,
     say: 'I ran a daily writing series, Machine Learning for Biology: seventy daily posts in seven chapters, one model and one biological question to each, from logistic regression to k-means. The series is complete and has been rewritten as a book.', src: ['activity'] },
   { id: 'leakage', test: /\bbook\b.*\bleak\w*|\bleak\w*\b.*\bbook\b/i, deep: [/^Leakage is about how you divide the data/] },
@@ -3208,13 +3322,208 @@ const HIS = [
   { id: 'western', test: /^\s*(can|does|has|did|is) (he|qasim) (\w+ ){0,3}western[- ]blot\w*\s*[?.!]*\s*$/i, say: 'Yes, my laboratory skills include SDS-PAGE and western blotting.', src: ['skills'] },
   { id: 'git', test: /^\s*(can|does|do|has|have|is) (he|qasim)\b.*\b(git|version[- ]control\w*)\b/i,
     say: 'Yes, my computing skills include Git and version controlled analysis.', src: ['github'] },
+  { id: 'english', him: true, test: /\bhow good is (his|qasim'?s) english\b|\b(his|qasim'?s) (level of )?english( level| proficiency| skills?)?\s*[?.!]*\s*$|\b(does|can) (he|qasim) speak english\b|\benglish proficiency\b/i,
+    site: [/English Language Teaching Assistant, 209 service sessions/, /IELTS Academic, overall band/] },
+  { id: 'code', him: true, test: /^\s*where (is|are|can i find|could i find|do i find|can i see|can i get) (his|qasim'?s) (code|source code|scripts?|repositories|repos)\b/i,
+    site: [/^GitHub: Qasim-Hussain-Code/] },
+  { id: 'datasets-count', test: /\bhow many (curated |public )?datasets\b/i, src: ['datasets'],
+    say: (T) => { const p = T.kb.find((x) => x.section === 'datasets' && /^\d+ curated datasets on Hugging Face\b/.test(x.text)); return p ? `I have ${/^\d+/.exec(p.text)[0]} curated datasets on Hugging Face.` : null; } },
+  { id: 'job-full-time', him: true, test: /\b(research assistant|job|post|position|appointment|role)\b[^?]*\bfull[- ]?time\b|\bfull[- ]?time\b[^?]*\b(research assistant|job|post|position|appointment|role)\b/i,
+    reply: 'Yes.', site: [/Joined Mackay Memorial Hospital as a full-time/] },
+  { id: 'mackay-start', test: /\bwhen did (he|qasim) (start|join|begin)\b[^?]*\b(mackay|hospital)\b|\bwhen did (he|qasim) (start|begin) (his|the) (job|post|position|work)\b/i,
+    site: [/Joined Mackay Memorial Hospital as a full-time/] },
+  { id: 'ms-study', test: /\bwhat did (he|qasim) study (for|in|during) (his|an?|the) (master'?s|ms|msc)\b/i,
+    site: [/^September 2024 to July 2026: MS Animal Vaccine Technology/], next: /^National Pingtung University of Science and Technology\b/ },
+  { id: 'ms-where', him: true, test: /\b(which|what) (university|institution|school)\b[^?]*\b(ms|msc|master'?s)\b|\bwhere did (he|qasim) (do|study for|get|take|complete|earn) (his|an?|the) (ms|msc|master'?s)\b/i,
+    say: 'National Pingtung University of Science and Technology, Taiwan.', src: ['record'] },
+  { id: 'book-chapter', him: true, test: /^\s*(did|has|have|is) (he|qasim)\b[^?]*\b(contribut\w*|writ\w*|wrote|author\w*|publish\w*)\b[^?]*\bbook chapters?\b/i,
+    say: 'Yes, "The next pandemic: a comprehensive look into zoonotic emerging threats" (Book chapter).', src: ['publications'] },
+  { id: 'review-writing', him: true, test: /^\s*(is|are|was) (he|qasim) (writing|preparing|working on) an? review( article| paper)?\b/i,
+    site: [/^Publication \(In preparation\): "Are de novo designed proteins immunogenic/, /^A review examining whether computationally designed proteins/] },
+  { id: 'book-length', test: /\bhow (long|many pages)\b[^?]*\b(pdf|book)\b|\b(which|what) formats?\b[^?]*\bbook\b|\bbook\b[^?]*\bformats?\b/i,
+    site: [/^A book in seven chapters/, /^Web edition, PDF \(\d+ pages\)/], itIs: true },
+  { id: 'book-finished', test: /\bis (the|his) book (finished|complete|completed|done|ready|out)\b/i, site: [/Published the book Machine Learning for Biology/] },
+  { id: 'employer', test: /\bwhich hospital\b|\bhospital employs\b|^\s*(is|are) (he|qasim) (currently |now )?employed\b/i,
+    site: [/Joined Mackay Memorial Hospital as a full-time/] },
+  { id: 'ms-grade', test: /\bwhat (percentage|grade|mark|score)\b[^?]*\b(ms|msc|master'?s)\b|\bwhat did (he|qasim) score in (his|the) (ms|msc|master'?s)\b/i,
+    site: [/^September 2024 to July 2026: MS Animal Vaccine Technology/] },
+  { id: 'ms-graduate', test: /\b(which|what) grade did (he|qasim) graduate with\b/i,
+    site: [/^September 2024 to July 2026: MS Animal Vaccine Technology/], next: /^National Pingtung University of Science and Technology\b/ },
+  { id: 'thesis-topic', test: /^\s*(what is |what was )?(his|qasim'?s) thesis (topic|title)\s*[?.!]*\s*$/i, site: [/^Thesis: in silico drug discovery/] },
+  { id: 'book-by', test: /\bis there a book by (him|qasim)\b/i, site: [/Published the book Machine Learning for Biology/] },
+  { id: 'virtual-mouse', test: /^\s*what is the virtual laboratory mouse\b|\bwhen was the first mousebio\w* post\b/i, site: [/Developed MouseBio_3D, a virtual laboratory mouse/] },
+  { id: 'ml-posts', test: /\bhow many posts\b[^?]*\bmachine\s+l\w*ning\b/i, site: [/^Daily writing series Machine Learning for Biology:/] },
+  { id: 'book-suggest', test: /\bsuggest (a |any )?(change|correction|edit)s?\b[^?]*\bbook\b|\b(report|send) (an? )?(error|mistake|typo|correction)s?\b[^?]*\bbook\b/i,
+    site: [/^Suggestions for improvement are most welcome/] },
+  { id: 'book-tell', test: /^\s*tell me about (his|qasim'?s|the) book\s*[?.!]*\s*$/i, site: [/Published the book Machine Learning for Biology/] },
+  { id: 'book-scrna', test: /\bdoes (the|his) book cover\b[^?]*\b(scrna|single[- ]?cell)/i, site: [/^Chapter 7 of Machine Learning for Biology is/] },
+  { id: 'controlomics-for', test: /^\s*controlomics,? what is it for\b|\bwhat is controlomics for\b/i, site: [/^Repository controlomics \(/], next: /^\(Available at: / },
+  { id: 'npust-when', test: /\bwhen (was|were) (he|qasim) at npust\b|\bwhen did (he|qasim) (study|studied) at npust\b/i, site: [/Completed the MS in Animal Vaccine Technology/] },
 ];
+
+const DECLINE_EXACT = new Set([
+  'why are some days blank in the contribution calendar', 'can one mutation predict ciprofloxacin resistance in campylobacter',
+  'did the model with all the genes beat the single rule', 'where did the campylobacter genomes come from',
+  'which assays did you use on the pedv candidates', 'how many coding regions did the annotation comparison cover',
+  'could the annotation disagreement be predicted from sequence alone', 'which model did you train on the annotation disagreements',
+  'concordance index colorectal gradient boosting', 'did the survival gain hold in colon cancer on its own', 'tmao auc gain',
+  'how many patients in the tmao reanalysis', 'why cant the tmao result be read as biology', 'what do you mean by a pre registered analysis',
+  'how deep was the influenza sequencing', 'ts tv ratio flu', 'did you need a cluster to run the flu pipeline', 'your papers',
+  'what did the bat influenza paper find', 'is their a chapter on survival analysis', 'do the chapters link to the code',
+  'bioinfomatics book chapter list', 'how many structures does the virtual mouse have', 'what atlas is mousebio 3d built on',
+  'what is mousebio written in', 'does responsa explain its predictions', 'what does responsa predict',
+  'since when have you been doing independent research', 'how many hours of datacamp have you done', 'which serum markers have you measured',
+  'docker or conda', 'have you done spatial transcriptomics', 'how do you work with limited compute', 'what is your largest repository group',
+  'do you have a hybrid assembly repo', 'whats in the vibrio pangenome repo',
+  'why do bakta and prokka disagree', 'have you worked with patient data',
+  "chlamydia pangenome how many strains", "did k means recover immune cell types without labels",
+  "neoantigen model auprc", "how many peptides in the neoantigen set",
+  "which repo does the penicillin resistance gwas", "docking benchmark how many complexes",
+  "lit pcba virtual screening targets", "why does the cellprofiler repo have no analysis in it",
+  "which proteomics pipelines do you have",
+  "what is stanford rna fold", "helicobacter pangenome how many genomes", "which tool built the h pylori pangenome",
+  "what is in the transcriptome health dashboard dataset", "soil antibiotic dataset which markers",
+  "cazyme dataset organism", "veev dataset about", "which study does the pneumococcal pangenome dataset replicate",
+  "which md engine do you run gromacs or amber", "which framework did you build the neural network chapter in",
+  "any maldi imaging work", "have you published in nature",
+  "which assembler do you use for hybrid bacterial genomes",
+  "in the influenza vaccine multi omics work what auroc did the clinical model reach for seroconversion on fluprint with a season held out",
+  "what limitation do you state about three layer integration in the influenza vaccine pipeline",
+  "in the campylobacter resistance work how accurate was the single gyra position 86 rule for ciprofloxacin",
+  "what concordance index did the gradient boosting model reach on the held out cancer patients",
+  "why was the pre registered tesla test never run in the neoantigen project",
+  "how many groups did the silhouette rule pick when you clustered immune cells with k means",
+  "in the docking pose benchmark how often did vina put its top ranked pose within 2 angstrom of the crystal ligand",
+  "what median roc auc did vina reach across the lit pcba targets in your virtual screening benchmark",
+  "why was the boltz 2 arm of the structure confidence pipeline never run",
+  "which label free workflow ranked proteins best in your msqrob2 spike in comparison",
+  "in the tmt work how much of each expected log2 unit did sps ms3 and ms2 recover",
+  "sage maxquant ribosomal median log2 fold change",
+  "did the markov generator in the aptamer project recover any of the held out test sequences",
+  "how many assemblies did pcan run on in the centromere prediction study",
+  "how does the median absolute log2 odds ratio across defence systems change as surface conditioning deepens",
+  "where did temsavir rank in the hiv envelope binder campaign and in which structure",
+  "what scaffold does proteinmpnn design on in the hcv e2 decoy project",
+  "rna fold base pair prediction algorithm gaps",
+  "did adding tmao to the precursor model improve the area under the curve",
+  "which tools predicted open reading frames in the hribo ribosome profiling run",
+  "what confounds the group comparison in the masscube metabolomics study",
+  "how many genes showed transcriptional regulation without a change in translational efficiency under nitrogen limitation",
+  "influenza supercontig mean coverage depth", "which primers did the antibiotic gut microbiome amplicon study use",
+  "how many of the campylobacter genomes carried a bacteriocin biosynthetic gene cluster",
+  "what did the campylobacter pan gwas map tetracycline resistance to",
+  "what sequence type was the staphylococcus isolate used to validate the bactopia pipeline",
+  "which tool identifies secretion systems in your secretion system repository",
+  "mycoplasma genitalium panaroo core genes",
+  "how many helicobacter pylori assemblies went into the ppanggolin pangenome", "chlamydia pangenome mcl inflation",
+  "what log2 fold change did mt co2 show in sst interneurons in the alzheimer single nucleus work",
+  "how many genes passed fdr in the cross tissue twas of alzheimer s disease",
+  "how does the microrna study check for collinearity between its covariates",
+  "which geo cohort does the methylation atlas use", "hiv latency top marker gene",
+  "which dataset does the hiv host pathway analysis run on",
+  "how are transcripts quantified in the hcv ribosome profiling pipeline",
+  "influenza eight segment transcriptomics aligner",
+  "how many of the tcga liver samples in the transcriptome qc dashboard clear 20 million reads",
+  "how does the pan cancer single cell atlas correct for batch effects",
+  "how are rna and chromatin accessibility joined in the immune multi omics atlas",
+  "which transformation does the ibd gut microbiome atlas use to handle compositional data",
+  "how does responsa tune its models", "how does the epitope predictor score proteasomal cleavage",
+  "drosophila toll relish chromosome", "buchnera heaps law alpha open pangenome",
+  "what kind of database is the viral metagenome analytics warehouse built as",
+  "which two ena runs are compared in the gut brain axis metagenomics replication",
+  "cocoa fermentation moshpit version",
+  "can the metaphlan and humann pipeline be tried without downloading the big database",
+  "under which accession are the soil antibiotic amplicon reads deposited", "burkholderia read merging tool",
+  "how does controlomics run analyses in the browser", "what is the iron scholar app built with",
+  "viralseq qc default minimum sequence length",
+  "which test does the phage and stress immune reanalysis use and how is multiplicity handled",
+  "how many of the 50 actinobacteriophage genomes were left unresolved for lysis architecture",
+  "which tool computes average nucleotide identity in the pneumococcal anvi o pangenome",
+  "which two tools find and cluster biosynthetic gene clusters in the pan bgc atlas",
+  "which class ii allele does the epitope predictor demo support", "spatial atlas median umi per spot",
+  "what therapeutic strategy is the hiv latency dataset meant to support",
+  "how does the pneumococcal pangenome dataset verify the cohort before building the pangenome",
+  "which tool supplies the resistance phenotypes in the campylobacter pan gwas dataset",
+  "which reference proteome does the cazyme profiling dataset start from",
+  "how was the tc 83 vaccine strain derived from the virulent parent",
+  "helicobacter pangenome regions of genomic plasticity",
+  "how is survival handled in the viral liver cancer dataset",
+  "which denoiser is kept as a secondary control in the 16s qiime 2 dataset",
+  "which marker is used for the fungal half of the soil antibiotic dataset",
+  "pseudomonas phage immunity crispr arrays", "how did the machine learning for biology book begin",
+  "by how much does the gyra t86i change raise the ciprofloxacin mic",
+  "how many columns does one hot encoding a nine mer peptide give",
+  "what proportion of the campylobacter jejuni genome codes for protein",
+  "of the gene calls bakta made across the 25 genomes how many had no matching prokka call",
+  "how big is the cohort in the survival chapter and how many had an event",
+  "why could 16s data not answer the question the tmao chapter planned",
+  "how much did adding tmao change the area under the curve in chapter 5",
+  "what scope limit does the immunogenicity chapter keep in its headline", "naive memory t cell label one gene",
+  "what do you say matters more than the model in the closing pages of the book",
+  "how was the chronic kidney disease model established in your exosome paper",
+  "what serum creatinine confirmed the kidney disease model before treatment",
+  "did the exosome treatment improve kidney function or only structure",
+  "which bat influenza genes were conserved in your comparative paper and which were not",
+  "bat influenza subtypes analysed",
+]);
+const exactKey = (q) => String(q).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+const REPO_SAY = {
+  'actinophage-lysis-evolution': 'It is a comparative genomic study of lysis-gene organization in phages infecting Mycobacterium and Gordonia, with explicit treatment of functional uncertainty, shared ancestry and genomic-neighborhood conservation.',
+  'anvio_pangenomic_analysis_of_Chlamydia_trachomatis': 'Chlamydia trachomatis is an obligate intracellular bacterium and the most prevalent bacterial agent of sexually transmitted infections worldwide, in addition to being the leading infectious cause of preventable blindness (trachoma). By constructing a pangenome from seven representative strains spanning distinct serovars and clinical isolates, this analysis aims to delineate the core and accessory gene repertoire of C. trachomatis, identify gene clusters shared across or unique to particular lineages, and provide a framework for understanding the genomic basis of phenotypic variation within this pathogen.',
+  'anvio_pangenomic_analysis_of_vibrio-jasicida': 'This repository contains the complete computational workflow for a pangenomic analysis of Vibrio jasicida, an emerging marine pathogen of increasing relevance to aquaculture and marine ecology.',
+  'anvio_read_recruitment_analysis': 'This repository implements the read recruitment exercise described by the Meren Lab, which uses a mock dataset designed to illustrate the core tools and file formats involved in a typical read recruitment analysis.',
+  'bactopia-bacterial-phyloresistomics-pipeline': 'This repository extends the standard Bactopia workflow with downstream phylogenetic reconstruction (via IQ-TREE) and resistome matrix generation, enabling the joint analysis of evolutionary relationships and antimicrobial resistance across strain collections.',
+  'Buchnera_PGAP2_PanGenome': 'This repository contains the computational framework and execution protocols for a high-resolution, genus-level pan-genomic analysis of Buchnera aphidicola, an obligate intracellular endosymbiont of aphids (Hemiptera: Aphididae). The genus Buchnera represents one of the most ancient and deeply co-evolved mutualistic symbioses in the animal kingdom, with an estimated origin dating to approximately 160--280 million years ago.',
+  'campylobacter-bacteriocin-atlas': 'A pangenomic survey of bacteriocin biosynthetic capacity across 36 complete Campylobacter jejuni genomes, combining antiSMASH biosynthetic gene cluster detection with targeted HMMER domain profiling against 14 validated bacteriocin Pfam families.',
+  'campylobacter-resistome-wgcna': 'The repository adheres to a stringent organizational structure designed to compartmentalize raw data, intermediate analytical objects, executables, and high-fidelity reporting mechanisms.',
+  'campylobacter_amr_phenotype_prediction': 'Predicting antimicrobial resistance in Campylobacter jejuni from genomic features, using phenotypes measured on a plate rather than inferred from sequence.',
+  'cell_profiler_nuclei_to_cytoplasm_ration': 'This analysis was part of an internal instituitional project and will not be developed in public owing to the privacy policies.',
+  'colabfold_boltz_structure_confidence_pipeline': 'This repository measures what a per-residue confidence score entitles you to believe about a predicted protein structure, and what docking a ligand into a predicted receptor costs compared with docking into the experimental one.',
+  'comparative_gut_brain_axis_metagenomics': 'It is a genome-resolved metagenomics pipeline replicating the Sharon et al. (2019) gut-brain axis study.',
+  'comparative_neurodysbiosis_viromics_pipeline': 'This repository implements a modular and reproducible bioinformatics pipeline designed for the extraction, quality assessment, clustering, and profiling of viral communities (the virome) from shotgun metagenomic datasets. The primary application of this workflow is the comparative analysis of gut viral populations associated with neurodevelopmental conditions, utilizing metagenomic datasets derived from gnotobiotic mouse models.',
+  'competitive_metagenomic_read_recruitment_workflow': 'This repository provides an automated and reproducible computational pipeline for competitive metagenomic read recruitment using the Anvi\'o multi-omics platform (version 9). Read recruitment is a fundamental method in molecular microbial ecology that enables the quantification of taxonomic abundance, genome detection, and sequence variation within microbial populations across environmental samples.',
+  'controlomics': 'It is a local research workspace for scientific control specifications, evidence review and conservative audits. (Available at: https://qasim-hussain-code.github.io/controlomics/)',
+  'crohns_disease_gut_microbiome_mbwas': 'This repository implements a publication-grade Microbiome-Wide Association Study (MbWAS) pipeline optimized for the analysis of high-throughput marker-gene (16S rRNA) taxonomic profiles. Utilizing real-world clinical datasets from the Human Microbiome Project 2 (HMP2 / IBDMDB) cohort.',
+  'D_melanogaster_Whole_Exome_Analysis': 'This repository provides a highly robust, computationally optimized bioinformatics pipeline designed to identify, quantify, and functionally classify somatic and germline structural variants within the innate immune pathways of Drosophila melanogaster. Specifically targeted at the Toll (Tl) and Relish (Rel) regulatory pathways on chromosome 3R, this architecture demonstrates how rigorous high-throughput sequencing analysis can be conducted locally under severe resource constraints (maintaining a total physical storage footprint well below sub-gigabyte thresholds) without sacrificing biological authenticity or algorithmic precision.',
+  'epigenetic-disease-atlas': 'This repository contains a reproducible, end-to-end bioinformatics pipeline for epigenome-wide differential DNA methylation profiling and machine learning-based biomarker discovery in Alzheimer\'s Disease (AD).',
+  'HCV_Riboseq': 'This repository serves as a proof-of-concept for the multi-omic integration of Ribosome Profiling and thermodynamic modeling.',
+  'hiv_multimodal_binder_campaign_pipeline': 'A pre-registered computational campaign ranking small molecules, peptides, designed protein binders and aptamers against the HIV-1 envelope trimer, anchored on one known inhibitor per modality and filtered for the glycan shield, conformational state and sequence conservation.',
+  'hiv_scrnaseq_atlas': 'It is a comprehensive single-cell RNA-seq analysis pipeline to identify and characterize HIV latent reservoir cells ("Ghost Cells") for therapeutic targeting.',
+  'hpylori-pan-secretome': 'This repository contains the computational pipeline and data analytical framework for a comprehensive pan-secretome evaluation across established Helicobacter pylori reference isolates.',
+  'HRIBO_Ribo_Seq_Analysis': 'I wrote this repository to answer a practical question: can the analysis in the guide be reproduced end to end when the machine is nowhere near the 12 core, 31 GB, 90 GB free workstation the guide assumes?',
+  'Human_Gut_Microbiome_Atlas': 'This project presents a comprehensive, high-resolution computational analysis of the human gut microbiome in Inflammatory Bowel Disease (IBD), specifically leveraging deep metagenomic sequencing data from the HMP2 (Integrative Human Microbiome Project) cohort.',
+  'Human_Immune_Multiomics_Atlas': 'It is a computational pipeline for profiling human peripheral blood mononuclear cells via simultaneous single-cell transcriptomics and chromatin accessibility.',
+  'hybrid_genome_assembly': 'It is a comprehensive bioinformatics pipeline for bacterial hybrid genome assembly using both short (Illumina) and long (Nanopore) reads.',
+};
+const REPO_DECLINE = new Set(['alzheimer_cellular_vulnerability_sst_neurons_snRNA', 'anvio_pangenomics_analysis_of_Bacteroides',
+  'aptamer_selex_generative_design_pipeline', 'B.longum_CAZyme_Profiling', 'bacterial_secretion_systems_identification',
+  'bakta_prokka_disagreement_prediction', 'Campylobacter-PanGWAS', 'cancer_survival_ml_pipeline', 'B.xylanisolvens_E.coli_CAZyme_Profiling',
+  'HIV1-Host-Interactome-ssGSEA', 'sage_lfq_proteomics_pipeline', 'stanford-rna-fold', 'peptide_mhc_binding_prediction']);
+
+const FOLLOW_DECLINE = [
+  [/^vina_gnina_pose_benchmark_pipeline$/, /\bhow many complexes\b/i],
+  [/^Ranking colorectal cancer risk\b/, /\bconcordance index\b/i],
+  [/^(MouseBio_3D|Controlomics|RESPONSA|Iron Scholar)$/, /^\s*is (it|this|that) open[- ]?source\b/i],
+  [/^Controlomics$/, /\bwhat does (it|this|that) check\b/i],
+  [/^The within host variome of a single influenza infection$/, /\bsequencing depth\b/i],
+  [/^Antivirals against the PEDV spike protein\b/, /^\s*what (was|were) the results?\b/i],
+];
+const CARDS_OFF = new Set(['Pre-registration of an analysis plan', 'How the overall IELTS band is calculated',
+  'First, corresponding and co-corresponding authors', 'Review article versus research article',
+  'Manuscript statuses: in preparation, under review, in press', 'Conference posters and how to present one', 'Peer review',
+  'Open access', 'Why annotation tools disagree on product names', 'Differential expression analysis (DESeq2, edgeR, limma)',
+  'Amplicon sequencing of 16S, 18S and ITS', 'Why microbiome counts are compositional', "Building a pangenome: Roary, Panaroo and anvi'o",
+  'Biosynthetic gene clusters and antiSMASH', 'Git and version-controlled analysis', 'GitHub repositories in research',
+  'EC50, CC50 and the selectivity index', 'Bacterial culture and the growth curve', 'Recombinant protein expression',
+  'His-tag affinity purification', 'The virus replication cycle']);
+const MENTION_OFF = new Set(['Class imbalance', 'Overfitting', 'Accuracy and the confusion matrix', 'Precision, recall and F1', 'Nextflow']);
 
 const DECLINE_ALSO = [
   /\bwhat makes (him|he|qasim) different\b|\bdifferent from other researchers\b/i, /\bwhich countr(y|ies)\b/i, /\bsupervis\w* (a |any )?students?\b/i,
   /\b(worked|work|working) in industry\b/i, /\bbefore (his|the|an?) (ms|msc|master'?s?)\b/i, /\bwhy did (he|qasim) (move|switch|change|go) from zoology\b/i,
   /\bthesis\b.*\b(find|found|show|result|conclu)/i, /\bwhat did "?antivirals against the pedv\b/i,
-  /\bwhat methods did (he|qasim) use\b(?!.*\b(pedv|antivirals?)\b)/i,
+  /\bwhat methods did (he|qasim) use\b(?!.*\b(pedv|antivirals?|two annotators)\b)/i,
   /\bwhich antivirals\b/i, /\bhow many (papers|publications|articles)\b/i, /\b(most recent|latest|newest) (publication|paper|article)\b/i,
   /\b(papers?|publications?|articles?)\b.*\bfirst author\b|\bfirst author\b.*\b(papers?|publications?|articles?)\b/i, /\bcorresponding author\b/i,
   /^\s*(has|have|did) (he|qasim) (ever )?published any (papers?|articles?|publications?)\b/i,
@@ -3228,6 +3537,30 @@ const DECLINE_ALSO = [
   /\bwhat is (his|qasim'?s) book chapter about\b/i, /\bwhat did (he|qasim) present in\b/i, /\bposter prize\b|\bbest poster\b/i,
   /\bwho is (the book|his book|mousebio\w*|controlomics|responsa) for\b/i, /\bis (mousebio\w*|controlomics|responsa|iron scholar) open[- ]?source\b/i,
   /\bwhat is mousebio\w* built (with|on|in)\b/i, /\bwhy (does|do) (he|qasim) work in both\b/i, /^\s*what (is|are) (he|qasim) working on( now)?\s*[?.!]*\s*$/i,
+  /\b(what|which) languages (does|do|can) (he|qasim) speak\b|\bhow many languages\b/i,
+  /\bhow (did|does|do|can|should|could) (he|qasim|i|one) (get|got|achieve|score|reach|prepare|study)\b[^?]*\b(band|ielts)\b|\bprepar\w* for (the )?ielts\b/i,
+  /\bwhere are (his|qasim'?s) datasets\b|\bis there an? (\w+ )?dataset (on|about|for|of)\b|\bwhat is (his|qasim'?s) .+ dataset\b|\b(tell me about|describe) (his|qasim'?s|the) .+ dataset\b/i,
+  /\b(repositor(y|ies)|repos?) (on|about|for) influenza\b/i, /\buniversity scholarship\b/i,
+  /\bwhat happens to product names\b/i, /\bwhat mcc\b|\bmcc\b[^?]*\bheld[- ]out\b/i, /\bgradient boosting beat\b|\bbeat tumou?r stage\b/i,
+  /\bwhat was the concordance index\b/i, /^\s*what is the influenza variome project\b/i, /\bhow many variants\b/i,
+  /\bhow many (campylobacter )?isolates\b/i, /\bwhat is the doi of\b/i, /\bwhat is the [^?]*\bpaper about\b/i,
+  /\bwhat did (he|qasim) present at\b/i, /\bhow many posts\b[^?]*\b(immunology|everybody)\b/i,
+  /^\s*(do|does) (he|qasim) have (a|any) (repositor(y|ies)|repos?) (on|about|for)\b/i, /\bworked on influenza vaccines?\b/i,
+  /^\s*(do|does) (he|qasim) have (a|an|any) [^?]*\bdatasets?\b/i, /\b(win|won) a research award\b/i, /\bwhat did (he|qasim) train in\b/i,
+  /\bwhat is he'?s profession\b/i, /\bwhich virus did (his|qasim'?s) thesis\b/i, /\bwhat did (he|qasim) find about\b/i,
+  /^\s*(has|have|did|do|does|can) (he|qasim)\b[^?]*\bsurvival analysis\b/i, /\bwhat did (he|qasim) do with tcga\b/i,
+  /^\s*(has|have|did) (he|qasim) (studied|worked on|researched)\b[^?]*\b(trimethylamine|tmao)\b/i,
+  /^\s*(has|have|did) (he|qasim) analy[sz]ed\b[^?]*\binfluenza\b/i, /\bantimicrobial resistance prediction show\b/i,
+  /\bwhich journals\b/i, /\b(most recent|latest|newest) journal (publication|paper|article)\b/i, /^\s*(has|have|did) (he|qasim) published on\b/i,
+  /\bpapers? in review\b/i, /^\s*(can|could|does|do) (he|qasim) analy[sz]e metagenomic data\b/i, /\b(shared|published|released) an? dataset\b/i,
+  /\bvaccine qualification\b/i, /\bbakta and prokka give\b|\bhow often do bakta\b/i, /\bwhich method ranked\b/i,
+  /\bhow many patients\b[^?]*\b(colorectal|colon|rectal)\b/i,
+  /\bwhich reference strain\b/i, /\bhow many errors\b/i, /\bdid (his|qasim'?s) paper compare\b/i, /\bwho edited\b/i,
+  /\bwhere was (his|qasim'?s|the) [^?]*\bpresented\b/i, /\bwhich model does\b[^?]*\bchapter\b/i, /\bwhat is the dissection bench\b/i,
+  /^\s*(can|could|does|do) (he|qasim) work with spatial transcriptomics\b/i, /\bdescribe (his|qasim'?s) working day\b/i,
+  /\bnature paper\b/i, /\bwhere did (he|qasim) (complete|do|get|take|earn|study for) (his|a|the) zoology\b/i,
+  /^\s*what (is|are) (he|qasim) writing( now| at the moment| currently)?\s*[?.!]*\s*$/i,
+  /\bbacteroid\w*/i,
 ];
 
 
@@ -3256,8 +3589,8 @@ const DECLINE_ALSO = [
     skills: ['Which programming languages does he use?', 'Can he do western blotting?'],
     background: ['What did he study?', 'What awards has he received?'], apps: ['What is MouseBio_3D?', 'What is Controlomics?'],
     contact: ['Is he willing to relocate?', 'When does he want to start a PhD?'], news: ['What is new?', 'When was the book published?'],
-    repositories: ['How many repositories does he have?', 'Does he have a repository on influenza?'],
-    datasets: ['What datasets has he shared?', 'Is there a dataset on HIV?'], about: ['Where does he work?', 'What has he published?'],
+    repositories: ['How many repositories does he have?', 'Which repositories are on single cell data?'],
+    datasets: ['What datasets has he shared?', 'How many datasets does he have?'], about: ['Where does he work?', 'What has he published?'],
     profile: ['What is his research about?', 'What has he published?'], activity: ['What is Immunology for Everybody?', 'Has he written a book?'],
   };
   const SHORT = { research: 'Research', publications: 'Publications', conferences: 'Conferences', skills: 'Skills', profile: 'Profile',

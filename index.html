@@ -1343,7 +1343,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 </section>
 <button class="ask-fab" type="button" aria-label="Ask QASIMAI" aria-expanded="false" aria-controls="askPanel"><span class="ask-fi"><svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="4.5"/><path fill="currentColor" d="M43.97 50.29Q42.3 50.29 40.89 49.56Q39.48 48.83 38.17 47.22Q36.86 45.62 35.5 43.05Q34.66 43.27 33.77 43.39Q32.88 43.5 31.95 43.5Q28.03 43.5 25.16 41.8Q22.29 40.1 20.74 37.07Q19.19 34.04 19.19 30.01Q19.19 25.5 20.82 22.26Q22.45 19.01 25.41 17.26Q28.38 15.5 32.38 15.5Q36.14 15.5 38.96 17.13Q41.77 18.75 43.35 21.75Q44.93 24.74 44.93 28.82Q44.93 33.04 43.42 36.32Q41.91 39.6 39.1 41.47Q40.37 43.25 41.37 44.32Q42.38 45.39 43.32 45.87Q44.25 46.35 45.19 46.35Q46.6 46.35 47.77 45.93Q48.94 45.5 50.28 44.5L51.15 45.75Q49.99 47.36 48.85 48.36Q47.71 49.36 46.52 49.83Q45.33 50.29 43.97 50.29ZM32.39 40.8Q33.01 40.8 33.47 40.75Q33.93 40.71 34.2 40.61Q33.48 39.19 32.83 38.17Q32.18 37.15 31.56 36.51Q30.94 35.86 30.31 35.55Q29.68 35.25 28.98 35.25Q27.98 35.25 27.23 35.66Q26.47 36.07 25.77 36.9Q26.46 38.17 27.43 39.02Q28.4 39.88 29.66 40.34Q30.92 40.8 32.39 40.8ZM37.26 38.72Q38.58 37.42 39.27 35.09Q39.97 32.75 39.97 29.55Q39.97 26.78 39.41 24.67Q38.85 22.55 37.82 21.09Q36.78 19.64 35.27 18.89Q33.77 18.15 31.85 18.15Q30 18.15 28.56 18.84Q27.12 19.54 26.12 20.93Q25.12 22.31 24.6 24.39Q24.08 26.46 24.08 29.22Q24.08 30.93 24.31 32.38Q24.55 33.83 25.04 35.1Q26.09 33.98 27.15 33.45Q28.22 32.91 29.66 32.91Q30.96 32.91 32.17 33.53Q33.38 34.16 34.62 35.44Q35.86 36.73 37.26 38.72Z"/></svg></span><span class="ask-fl">Ask</span></button>
 <div class="ask-greet" role="status" hidden><button class="ask-gt" type="button">Now you can ask me anything about my work.</button><button class="ask-gx" type="button" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="ask-pop thread" id="askPanel" role="dialog" aria-label="QASIMAI" data-theme="ocean" hidden><button class="ask-x" type="button" aria-label="Close the Ask box"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button><div id="askRoot"></div></div>
+<div class="ask-pop thread" id="askPanel" role="dialog" aria-label="QASIMAI" data-theme="ocean" hidden><button class="ask-x" type="button" aria-label="Close the Ask box and end the chat"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button><div id="askRoot"></div></div>
 <button class="icon" id="toTop" type="button" aria-label="Return to the top of the page">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
@@ -3499,16 +3499,17 @@ const DECLINE_ALSO = [
       if (a) show(q, html(q, a), a, slot);
     }
     const fresh = box.querySelector('.aw-new');
-    if (fresh) fresh.addEventListener('click', () => {
-      if (log) log.innerHTML = welcome; else { out.innerHTML = thread ? starters : ''; fresh.hidden = true; }
-      lastId = null; input.value = ''; input.focus();
-    });
+    function restart(focus) {
+      if (log) log.innerHTML = welcome; else { out.innerHTML = thread ? starters : ''; if (fresh) fresh.hidden = true; }
+      lastId = null; input.value = ''; if (focus) input.focus();
+    }
+    if (fresh) fresh.addEventListener('click', () => restart(true));
     form.addEventListener('submit', (e) => { e.preventDefault(); const q = input.value.trim(); if (q) { render(q); if (log || thread) input.value = ''; } });
     box.addEventListener('click', (e) => {
       const b = e.target.closest('.aw-chipb'); if (!b) return;
       input.value = b.textContent; render(b.textContent); if (log || thread) input.value = '';
     });
-    return { ask: (q) => { input.value = q; render(q); } };
+    return { ask: (q) => { input.value = q; render(q); }, reset: () => restart(false) };
   };
 })();
 
@@ -3517,7 +3518,7 @@ window.buildTwin=buildTwin;window.ask=ask;window.speak=speak;window.toYou=toYou;
 
 (function(){
   var fab=document.querySelector('.ask-fab'),pop=document.getElementById('askPanel'),root=document.getElementById('askRoot');
-  var started=false,kb=null,T=null,detail=null,done=false;
+  var started=false,kb=null,T=null,detail=null,done=false,W=null;
   function json(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}
   function more(){
     if(!detail)detail=Promise.all([json('data/askme-deep.json'),json('data/askme-cards.json').catch(function(){return [];})])
@@ -3530,7 +3531,7 @@ window.buildTwin=buildTwin;window.ask=ask;window.speak=speak;window.toYou=toYou;
       kb=k;T=buildTwin({kb:kb,deep:[],cards:[]});
       window.AskMe={ask:function(q,o){return ask(T,q,o);},speak:speak,toYou:toYou};
       var cfg={"base": "", "name": "QASIMAI", "voice": "first", "style": "bullets", "theme": "ocean", "followups": true, "starters": ["What is his research about?", "What has he published?", "Is he looking for a PhD?"], "thread": true};cfg.icon="<svg viewBox=\"0 0 64 64\" width=\"22\" height=\"22\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"32\" cy=\"32\" r=\"29\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\"/><path fill=\"currentColor\" d=\"M43.97 50.29Q42.3 50.29 40.89 49.56Q39.48 48.83 38.17 47.22Q36.86 45.62 35.5 43.05Q34.66 43.27 33.77 43.39Q32.88 43.5 31.95 43.5Q28.03 43.5 25.16 41.8Q22.29 40.1 20.74 37.07Q19.19 34.04 19.19 30.01Q19.19 25.5 20.82 22.26Q22.45 19.01 25.41 17.26Q28.38 15.5 32.38 15.5Q36.14 15.5 38.96 17.13Q41.77 18.75 43.35 21.75Q44.93 24.74 44.93 28.82Q44.93 33.04 43.42 36.32Q41.91 39.6 39.1 41.47Q40.37 43.25 41.37 44.32Q42.38 45.39 43.32 45.87Q44.25 46.35 45.19 46.35Q46.6 46.35 47.77 45.93Q48.94 45.5 50.28 44.5L51.15 45.75Q49.99 47.36 48.85 48.36Q47.71 49.36 46.52 49.83Q45.33 50.29 43.97 50.29ZM32.39 40.8Q33.01 40.8 33.47 40.75Q33.93 40.71 34.2 40.61Q33.48 39.19 32.83 38.17Q32.18 37.15 31.56 36.51Q30.94 35.86 30.31 35.55Q29.68 35.25 28.98 35.25Q27.98 35.25 27.23 35.66Q26.47 36.07 25.77 36.9Q26.46 38.17 27.43 39.02Q28.4 39.88 29.66 40.34Q30.92 40.8 32.39 40.8ZM37.26 38.72Q38.58 37.42 39.27 35.09Q39.97 32.75 39.97 29.55Q39.97 26.78 39.41 24.67Q38.85 22.55 37.82 21.09Q36.78 19.64 35.27 18.89Q33.77 18.15 31.85 18.15Q30 18.15 28.56 18.84Q27.12 19.54 26.12 20.93Q25.12 22.31 24.6 24.39Q24.08 26.46 24.08 29.22Q24.08 30.93 24.31 32.38Q24.55 33.83 25.04 35.1Q26.09 33.98 27.15 33.45Q28.22 32.91 29.66 32.91Q30.96 32.91 32.17 33.53Q33.38 34.16 34.62 35.44Q35.86 36.73 37.26 38.72Z\"/></svg>";cfg.before=function(){return done?null:more();};
-      AskWidget(root,cfg);
+      W=AskWidget(root,cfg);
       more();
       var inp=root.querySelector('.aw-in');if(inp&&!pop.hidden)inp.focus();
     }).catch(function(){root.innerHTML='<p class="ask-wait" role="status">The box could not load. Please write to qasimhussain6798@gmail.com.</p>';});
@@ -3542,7 +3543,7 @@ window.buildTwin=buildTwin;window.ask=ask;window.speak=speak;window.toYou=toYou;
   function openAsk(){quiet();setFlag(localStorage,'askme-used');pop.hidden=false;fab.setAttribute('aria-expanded','true');start();var i=root.querySelector('.aw-in');if(i)i.focus();}
   function closeAsk(back){pop.hidden=true;fab.setAttribute('aria-expanded','false');if(back)fab.focus();}
   fab.addEventListener('click',function(){pop.hidden?openAsk():closeAsk(true);});
-  pop.querySelector('.ask-x').addEventListener('click',function(){closeAsk(true);});
+  pop.querySelector('.ask-x').addEventListener('click',function(){if(W&&W.reset)W.reset();closeAsk(true);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pop.hidden)closeAsk(true);});
   document.addEventListener('click',function(e){if(!pop.hidden&&!pop.contains(e.target)&&!fab.contains(e.target)&&!greet.contains(e.target))closeAsk(false);});
   greet.querySelector('.ask-gt').addEventListener('click',function(){openAsk();});

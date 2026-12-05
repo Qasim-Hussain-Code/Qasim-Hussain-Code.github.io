@@ -53,6 +53,11 @@ data/activity.json             daily contribution record, rewritten by the job
 data/profile.json              repository and dataset counts, the download totals
                                and the date the page itself last changed
 data/series.json               the daily writing series, edited by hand
+data/askme-site.json           what QASIMAI, the Ask box in the corner, answers from: the
+                               passages of this page
+data/askme-deep.json           the detail behind them: the READMEs of the public repositories,
+                               the dataset cards, the book and the published abstracts
+data/askme-cards.json          general background for general questions, each with its sources
 scripts/refresh.mjs            the refresh job
 .github/workflows/refresh.yml  asks for the job every two hours
 googlede091e7bcb349de5.html    proves to Google Search Console that the site is his; keep it as

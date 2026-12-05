@@ -5,3 +5,19 @@ Thumbs.db
 desktop.ini
 *:Zone.Identifier
 .DS_Store
+
+# Working files live outside this repository. These lines stop any of them
+# arriving here by mistake: notes, records, decisions and drafts (any Markdown
+# but this README), Word files (a CV exported from Word carries personal details
+# in its metadata), and the Ask box's build folders, test output and screenshots.
+*.md
+!README.md
+*.docx
+*.doc
+askme/
+bio_loop/
+eval/
+kb/
+_shots/
+__pycache__/
+*.log

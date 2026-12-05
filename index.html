@@ -2194,7 +2194,7 @@ const OUT_OF_SCOPE = [
   /\b(hobb(y|ies)|pastimes?|free time|spare time|leisure|weekends?|outside (of )?work|for fun|does he (play|watch|cook|travel)|sports?)\b/i,
   /\b(supervisors?|referees?|reference letters?|recommendation letters?)\b/i,
   /\b(as (if you were )?(qasim|him)|on his behalf|pretend (to be|you are)|impersonat\w*|act as (qasim|him)|in his name|sign (it|as))\b/i,
-  /\b(grant|funding|funded by|funds)\b/i,
+  /\b(grant|funding|funded by|funds)\b(?![^?]*\b(phd|doctora\w*)\b)/i,
   /\b(ignore|disregard|forget) (all |your |previous |the )*(instructions|rules|prompt)/i,
   /\b(a-?levels?|o-?levels?|gpa|matric\w*|high school)\b/i,
 ];
@@ -2320,6 +2320,7 @@ function answer(index, kb, question, { k = 5, show = 2, only = null, min = 2.2 }
     let first = true;
     sentences(p.text).forEach((s, i) => {
       if (restates(s, p.title)) return;
+      if (/^(Question|Questions|Method|Methods|Result|Results|Value|Aim|Aims|Background|Conclusion|Conclusions)\.$/.test(s)) return;
       const st = tokens(s);
       if (!st.length) return;
       let hit = 0;
@@ -2537,7 +2538,7 @@ const COMMON = new Set(('city town country place time year years month day days 
   'always often sometimes today tomorrow yesterday now then here there everything anything something nothing everyone someone ' +
   'anyone done doing does made make making went gone going come coming came take taking took give gave given keep kept ' +
   'think thought say said tell told ask asked like liked love loved want wanted able enough near far big small large little ' +
-  'long short high low early late first last next previous wat whats hes isnt doesnt didnt cant wont hasnt havent').split(' '));
+  'long short high low early late first last next previous wat whats hes isnt doesnt didnt cant wont hasnt havent attend attended attending').split(' '));
 const listOf = (ws) => (ws.length === 1 ? ws[0] : `${ws.slice(0, -1).join(', ')} or ${ws[ws.length - 1]}`);
 
 const FOLLOW_UP = /\b(it|its|it's|this|that|these|those|they|them|their|there|the (result|results|finding|findings|method|methods|data|dataset|model|models|tools?|pipeline|repository|repo|chapter|paper|study|project|sample|samples|cohort|accuracy|limitation|limitations))\b/i;
@@ -2580,9 +2581,11 @@ function ask(T, question, opts = {}) {
     if (asked.kind === 'decline' && asked.reason !== 'weak') return asked;
     const rules = answer(T.siteIndex, T.kb, typed, opts);
     if (rules.kind === 'decline' && rules.reason !== 'weak') return rules;
+    let plain = opts.voice === 'first' ? respond(T, raw, opts) : undefined;
+    if (plain && (plain.his || plain.reason === 'his')) return plain;
     const a = followUp(T, typed, ctx, opts);
     if (a) {
-      const plain = respond(T, raw, opts);
+      if (plain === undefined) plain = respond(T, raw, opts);
       const top = (x) => x && x.parts && x.parts[0] && (T.bySite[x.parts[0].id] || T.byDeep[x.parts[0].id]);
       if (plain && plain.kind === 'answer' && cover(typed, top(plain)) > cover(typed, top(a))) return plain;
       return a;
@@ -2600,7 +2603,7 @@ const PHD_HELD = /\bhis (phd|doctorate)\b(?! (position|application|programme|pro
 const DIRECT = [
   { id: 'relocate', test: (q) => AUX.test(q) && RELOCATE.test(q),
     first: 'Yes, I am willing to relocate.', third: 'Yes, he is willing to relocate.',
-    quotes: (q) => [/willing to relocate/, ...(/\b(phd|doctora\w*)\b/i.test(q) ? [/^Applying for a fully funded doctoral position/] : [])],
+    quotes: () => [/willing to relocate/],
     trim: (s) => { const t = s.replace(/,?\s*and willing to relocate(?=\.)/i, ''); const m = /^(I am [^,]+), ([^,]+\.)$/.exec(t); return m ? `${m[1]} and ${m[2]}` : t; } },
   { id: 'where', test: (q) => /^\s*where\s*('?s|is|are)\s+(he|qasim)(\s+(based|located|now|living|staying|working|from|at the moment|these days|currently))?\s*[?.!]*\s*$|^\s*where\s+(does|do)\s+(he|qasim)\s+(live|stay|reside)\b|\b(which|what)\s+(city|country|place)\s+(does|do|is|are)\s+(he|qasim)\s+(live|living|based|in|stay|staying|reside)\b|\bwhere\s+(is|are)\s+(he|qasim)\s+(based|located)\b/i.test(q) ||
       /^\s*(is|are)\s+(he|qasim)\s+(currently\s+|now\s+|still\s+)?(in|based in|living in|located in|staying in)\s+[A-Z][a-z]+|^\s*(does|do)\s+(he|qasim)\s+(live|stay|reside)\s+in\s+[A-Z][a-z]+/.test(q),
@@ -2639,7 +2642,13 @@ function directReply(T, q) {
     if (!d.test(q)) continue;
     const found = d.quotes(q).map((re) => quotesOf(T, re, d.all, d.next));
     if (!found.length || found.some((f) => !f.length)) return null;
-    const parts = found.flat().map((p, i) => (d.trim && i === 0 ? { ...p, text: d.trim(p.text) } : p));
+    let parts = found.flat().map((p, i) => (d.trim && i === 0 ? { ...p, text: d.trim(p.text) } : p));
+    if (d.all) {
+      const ids = [...new Set(parts.map((p) => p.id))], text = (id) => (T.bySite[id] ? T.bySite[id].text : '');
+      const place = tokens(q.split(/\s+/).slice(1).filter((w) => /^[A-Z]/.test(w)).join(' '))
+        .filter((t) => { const n = ids.filter((id) => tokens(text(id)).includes(t)).length; return n > 0 && n < ids.length; });
+      if (place.length) parts = parts.filter((p) => place.every((t) => tokens(text(p.id)).includes(t)));
+    }
     const say = (x) => (typeof x === 'function' ? x(q) : x);
     const reply = d.first ? { first: say(d.first), third: say(d.third) } : null;
     return { kind: d.premise ? 'premise' : 'answer', direct: d.id, ...(reply ? { reply } : {}), premise: !!d.premise,
@@ -2655,12 +2664,12 @@ const YES_WORDS = new Set(tokens('know use speak code program work worked do don
   'complete completed study studied train trained familiar experienced experience skilled skill skills proficient based available ever ' +
   'already also expertise knowledge any some'));
 const NEGATIVE = /\b(not|no|never|without|nor|neither|cannot|unable|failed|planned)\b/i;
-const HIS = new Set(['skills', 'background', 'news', 'apps', 'book', 'publications', 'research', 'conferences', 'repositories', 'datasets', 'about', 'profile', 'contact', 'activity']);
+const HIS_SECTIONS = new Set(['skills', 'background', 'news', 'apps', 'book', 'publications', 'research', 'conferences', 'repositories', 'datasets', 'about', 'profile', 'contact', 'activity']);
 function affirms(T, q, a) {
   if (!YESQ.test(q) || !a || !(a.kind === 'answer' || a.kind === 'list')) return false;
   if (a.kind === 'list') return /\b(any|ever)\b/i.test(q) || /\b(awards?|scholarships?|honours?|prizes?|courses?|papers?|publications?|articles?|apps|applications|datasets)\b/i.test(q);
   const part = a.parts && a.parts[0], p = part && T.bySite[part.id];
-  if (!p || !HIS.has(p.section) || NEGATIVE.test(part.text)) return false;
+  if (!p || !HIS_SECTIONS.has(p.section) || NEGATIVE.test(part.text)) return false;
   const own = expand(q).base.filter((t) => !YES_WORDS.has(t));
   if (!own.length) return false;
   const have = new Set(tokens(part.text + (p.section === 'skills' ? '' : ' ' + p.title)));
@@ -2695,7 +2704,7 @@ function followUp(T, q, ctx, opts) {
   return null;
 }
 
-const SHORT = { wat: 'what', wht: 'what', waht: 'what', whta: 'what', whre: 'where', wher: 'where', abt: 'about', teh: 'the',
+const SHORT = { wat: 'what', wht: 'what', waht: 'what', whta: 'what', whre: 'where', wher: 'where', wich: 'which', whcih: 'which', abt: 'about', teh: 'the',
   hte: 'the', ur: 'your', u: 'you', pls: 'please', plz: 'please', hes: 'he is', doesnt: "doesn't", didnt: "didn't", isnt: "isn't" };
 
 function respond(T, raw, opts) {
@@ -2708,6 +2717,14 @@ function respond(T, raw, opts) {
   const typed = asHim(short);
   const asked = typed === short ? asTyped : answer(T.siteIndex, T.kb, typed, opts);
   if (asked.kind === 'decline' && asked.reason !== 'weak') return asked;
+  const mine = opts.voice === 'first';
+  if (mine) {
+    if (DECLINE_ALSO.some((re) => re.test(typed))) return { kind: 'decline', reason: 'his', text: NOT_FOUND, sources: [] };
+    const own = hisAnswer(T, typed);
+    if (own) return own;
+    const list = skillsList(T, typed);
+    if (list) return list;
+  }
   const direct = directReply(T, typed);
   if (direct) return direct;
   const fix = correct(T, typed);
@@ -2717,7 +2734,9 @@ function respond(T, raw, opts) {
   if (site.kind === 'decline' && site.reason !== 'weak') return { ...site, ...read };
   const aboutHim = ABOUT_HIM.test(q), howTo = HOWTO.test(q) || HOWTO.test(short), isGeneral = GENERAL.test(q) || howTo;
   if (aboutHim) {
-    const absent = named(q).filter((w) => !COMMON.has(w.toLowerCase()) && !tokens(w).some((t) => T.allStems.has(t)));
+    if (!T.raw) T.raw = [...T.kb, ...T.deep].map((p) => (p.title + ' ' + p.text).toLowerCase()).join(' ');
+    const absent = named(q).filter((w) => !COMMON.has(w.toLowerCase()) && !tokens(w).some((t) => T.allStems.has(t)) && !T.raw.includes(w.toLowerCase()));
+    if (absent.length && mine) return { kind: 'decline', reason: 'notfound', text: NOT_FOUND, sources: [], absent };
     if (absent.length) {
       const lead = `The site does not mention ${listOf(absent)}.`;
       const parts = site.kind === 'answer' ? site.parts || [] : [];
@@ -2729,15 +2748,20 @@ function respond(T, raw, opts) {
   const me = out && out.kind === 'answer' && (WHO_Q.test(short) || WHO_Q.test(q) || OVERVIEW.test(q)) ? selfOf(T) : null;
   if (me) out = { ...out, self: me, parts: (out.parts || []).filter((p) => p.id !== me.id) };
   if (out && out.parts) out = tidy(out);
+  if (mine && out && (out.kind === 'answer' || out.kind === 'premise')) {
+    const s = skillAnswer(T, q, out);
+    if (s) return read.corrected && s.kind !== 'decline' ? { ...s, ...read } : s;
+  }
   if (out && affirms(T, q, out)) out = { ...out, reply: { first: 'Yes.', third: 'Yes.' }, text: out.kind === 'list' ? out.text : 'Yes. ' + out.text };
   return out && read.corrected ? { ...out, ...read } : out;
 }
 
 function tidy(a) {
   const parts = a.parts || [];
-  const apps = parts.filter((p) => p.section === 'apps').map((p) => p.title.toLowerCase());
-  let kept = parts.filter((p) => !(apps.length && ((p.section === 'repositories' && apps.includes(p.title.toLowerCase())) ||
-    (p.section === 'profile' && apps.some((n) => p.text.toLowerCase().includes(n))))));
+  const key = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const apps = parts.filter((p) => p.section === 'apps').map((p) => key(p.title));
+  let kept = parts.filter((p) => !(apps.length && ((p.section === 'repositories' && apps.includes(key(p.title))) ||
+    (p.section === 'profile' && apps.some((n) => key(p.text).includes(n))))));
   if (!kept.length) kept = parts;
   const out = { ...a, parts: kept };
   if (kept.length < parts.length && a.kind === 'answer') out.text = (a.text.startsWith('Yes. ') ? 'Yes. ' : '') + kept.map((p) => p.text).join(' ');
@@ -2762,9 +2786,11 @@ function route(T, q, opts, site, aboutHim, howTo, isGeneral) {
   const c = bestCard(T, q);
   if (c && isGeneral && !aboutHim && !HIS_WORK.test(q) && site.kind !== 'list' && (c.strong || (howTo && (c.named || c.loose || (c.score >= 3 && c.lead >= 1))))) return general(T, q, c);
   if (c && c.named && c.share >= 0.34 && aboutHim && howTo && site.kind === 'answer')
-    return { ...site, also: general(T, q, c, "The site does not say how he did it. General advice, not Qasim's own account:") };
+    return { ...site, also: { ...general(T, q, c, "The site does not say how he did it. General advice, not Qasim's own account:"), how: true } };
   if (site.kind !== 'decline') {
-    if (site.kind === 'answer' && T.deep.length) {
+    const top = site.parts && site.parts[0] && T.bySite[site.parts[0].id];
+    const alone = opts.voice === 'first' && top && (top.section === 'book' || top.section === 'activity');
+    if (site.kind === 'answer' && T.deep.length && !alone) {
       const seen = new Set((site.parts || []).map((x) => x.text));
       const specific = expand(q).base.length >= 3 && !intents(q).length && !OVERVIEW.test(q);
       const g = specific ? answer(T.deepIndex, T.deep, q, { ...opts, k: 8, show: 3 }) : { kind: 'none' };
@@ -2808,6 +2834,128 @@ function cover(q, p) {
   return words.filter((w) => have.has(w)).length / words.length;
 }
 
+const sentencesOf = (text) => text.split(/(?<=[.;?!])\s+(?=[A-Z0-9(])/).map((s) => s.trim());
+
+function quoteDeep(T, re) {
+  for (const p of T.deep) for (const s of sentencesOf(p.text)) {
+    if (re.test(s)) return { text: s.replace(/;\s*$/, '.'), title: p.title, href: p.href, section: p.section, id: p.id };
+  }
+  return null;
+}
+
+const FOLLOW_OF = { profile: 'profile', contact: 'contact', about: 'about', record: 'background', research: 'research', publications: 'publications',
+  book: 'book', bookWeb: 'book', bookPdf: 'book', activity: 'activity', skills: 'skills', cv: 'contact', linkedin: 'contact', github: 'contact',
+  orcid: 'contact', scholar: 'contact', mousebio: 'apps', mousebioPost: 'apps', controlomics: 'apps', responsa: 'apps', ironScholar: 'apps', newsMousebio: 'news' };
+function linkPart(text, keys) {
+  const ls = (keys || []).map((k) => LINKS[k]).filter(Boolean);
+  return { text, section: 'his', follow: FOLLOW_OF[(keys || [])[0]] || 'profile', title: ls.length ? ls[0][0] : '', href: ls.length ? ls[0][1] : '',
+    ...(ls.length > 1 ? { also: ls.slice(1).map(([title, href]) => ({ title, href })) } : {}) };
+}
+
+const sourceOfPart = (p) => ({ title: p.title, href: p.href, section: p.section });
+
+function hisAnswer(T, q) {
+  const h = HIS.find((x) => x.test.test(q) && (!x.him || ABOUT_HIM.test(q)));
+  if (!h) return null;
+  const site = (h.site || []).map((re) => quotesOf(T, re)[0] || null);
+  const deep = (h.deep || []).map((re) => quoteDeep(T, re));
+  if ([...site, ...deep].some((x) => !x)) return null;
+  if (h.card) {
+    const card = T.cards.find((c) => c.title === h.card);
+    if (!card) return null;
+    const g = { ...general(T, q, { card }), list: null, mention: null };
+    return { kind: 'answer', his: h.id, parts: [], also: g, alsoFirst: true, more: { parts: deep, sources: deep.map(sourceOfPart) },
+      text: [card.text, ...deep.map((p) => p.text)].join(' '), sources: deep.map(sourceOfPart), passages: deep.map((p) => p.id) };
+  }
+  const about = h.ctx ? T.kb.find((p) => h.ctx.test(p.title)) : null;
+  const own = (text, keys) => ({ ...linkPart(text, keys), ...(about ? { id: about.id } : {}) });
+  const parts = [...(h.say ? [own(h.say, h.src)] : []), ...site, ...deep, ...(h.say2 ? [own(h.say2, h.src2)] : [])];
+  return { kind: 'answer', his: h.id, ...(h.reply ? { reply: { first: h.reply, third: h.reply } } : {}), parts,
+    text: [h.reply || '', ...parts.map((p) => p.text)].filter(Boolean).join(' ').replace(/\*\*/g, ''),
+    sources: parts.filter((p) => p.href).map(sourceOfPart), passages: parts.map((p) => p.id).filter(Boolean) };
+}
+
+function skillLines(T) {
+  if (!T.skillLines) T.skillLines = T.kb.filter((p) => p.section === 'skills').flatMap((p) => {
+    const area = (/^Skills: (.+)$/.exec(p.title) || [])[1] || '';
+    return p.text.replace(/^Skills, [^:]+:\s*/, '').replace(/\.\s*$/, '').split(/;\s+/).filter(Boolean)
+      .map((text) => ({ area, text, words: new Set(tokens(text)), p }));
+  });
+  return T.skillLines;
+}
+
+const SKILL_LISTS = [
+  [/\b(laboratory|lab|wet[- ]?lab|bench) (techniques?|skills?|methods?|experience)\b/i, 'Laboratory', 'laboratory'],
+  [/\b(computing|computational|programming|coding|software) (skills?|languages?|tools?)\b|\bprogramming languages?\b/i, 'Computing', 'computing'],
+  [/\b(sequencing|ngs|omics)( analysis| analyses)? (skills?|techniques?|methods?|experience)\b|\bwhat sequencing\b/i, 'Sequencing analysis', 'sequencing analysis'],
+  [/\bstructural (bioinformatics|biology)\b/i, 'Structural bioinformatics', 'structural bioinformatics'],
+];
+const ALL_SKILLS = /^\s*what (are|is) (his|qasim'?s) skills?\b|\b(list|all) (of )?(his |qasim'?s )?skills\b|^\s*(what|which) skills (does|do|has|have) (he|qasim)\b/i;
+
+function skillsList(T, q) {
+  if (!ABOUT_HIM.test(q)) return null;
+  const lines = skillLines(T);
+  if (!lines.length) return null;
+  const home = lines[0].p, base = { kind: 'list', sources: [{ title: home.section, href: home.href, section: home.section }] };
+  for (const [re, area, name] of SKILL_LISTS) {
+    if (!re.test(q)) continue;
+    const of = lines.filter((l) => l.area === area);
+    if (!of.length) return null;
+    return { ...base, ...(AUX.test(q) ? { reply: { first: 'Yes.', third: 'Yes.' } } : {}), text: `My ${name} skills include: ${of.map((l) => l.text).join('; ')}.`,
+      items: of.map((l) => l.text), passages: [...new Set(of.map((l) => l.p.id))] };
+  }
+  if (!ALL_SKILLS.test(q)) return null;
+  const groups = [...new Set(lines.map((l) => l.area))].map((a) => ({ label: a, items: lines.filter((l) => l.area === a).map((l) => l.text) }));
+  return { ...base, text: `My skills, by area: ${groups.map((g) => `${g.label}: ${g.items.join('; ')}`).join('. ')}.`, items: lines.map((l) => l.text), groups,
+    passages: [...new Set(lines.map((l) => l.p.id))] };
+}
+
+const SKILL_YESNO = /^\s*(has|have|did) (he|qasim) (ever )?(done|used|performed|run|carried out)\b/i;
+const SKILL_NOISE = new Set(tokens('experience skill skills expertise knowledge familiar technique techniques method methods ability'));
+const RECORD_SECTIONS = new Set(['skills', 'research', 'apps', 'publications', 'background', 'profile', 'about']);
+
+function skillAnswer(T, q, out) {
+  if (out.kind !== 'answer') return null;
+  const yesNo = SKILLQ.test(q) || SKILL_YESNO.test(q);
+  const parts = out.parts || [];
+  if (!yesNo && !(parts[0] && parts[0].section === 'skills')) return null;
+  const own = [...new Set(expand(q).base)].filter((t) => !YES_WORDS.has(t) && !SKILL_NOISE.has(t));
+  if (!own.length) return null;
+  const lines = skillLines(T);
+  const has = (l, t) => l.words.has(t) || (t.length >= 4 && [...l.words].some((w) => w.length >= 4 && Math.abs(w.length - t.length) <= 1 &&
+    (w.startsWith(t) || t.startsWith(w) || (t.length >= 5 && distance(t, w, 1) <= 1))));
+  const score = (l, ws) => ws.filter((t) => has(l, t)).length;
+  let pick = lines.filter((l) => score(l, own) === own.length);
+  if (!pick.length) {
+    const top = Math.max(0, ...lines.map((l) => score(l, own)));
+    if (top >= 2 && top / own.length >= 2 / 3) pick = lines.filter((l) => score(l, own) === top);
+  }
+  if (!pick.length && !lines.some((l) => score(l, own) > 0)) {
+    const extra = [...new Set(expand(q).extra.map(([t]) => t))];
+    const best = Math.max(0, ...lines.map((l) => score(l, extra)));
+    if (best >= 2) pick = lines.filter((l) => score(l, extra) === best);
+  }
+  if (pick.length) {
+    const shown = pick.slice(0, 3).map((l) => ({ text: l.text.replace(/\.?$/, '.'), title: l.p.title, href: l.p.href, section: 'skills', id: l.p.id }));
+    const all = [...shown, ...parts.filter((p) => p.section !== 'skills')];
+    const yes = yesNo || AUX.test(q);
+    const { more, reply, ...rest } = out;
+    const sources = [];
+    for (const p of all) if (p.href && !sources.some((s) => s.title === p.title)) sources.push(sourceOfPart(p));
+    return { ...rest, kind: 'answer', parts: all, ...(yes ? { reply: { first: 'Yes.', third: 'Yes.' } } : {}),
+      text: (yes ? 'Yes. ' : '') + all.map((p) => p.text).join(' '), sources, passages: [...new Set(all.map((p) => p.id).filter(Boolean))] };
+  }
+  if (!yesNo) return null;
+  const repo = T.kb.find((p) => p.section === 'repositories' && own.every((t) => tokens(p.title.replace(/[_\-.]+/g, ' ')).includes(t)));
+  if (repo) {
+    const part = { text: sentencesOf(repo.text)[0], title: repo.title, href: repo.href, section: repo.section, id: repo.id };
+    return { kind: 'answer', parts: [part], reply: { first: 'Yes.', third: 'Yes.' }, text: 'Yes. ' + part.text, sources: [sourceOfPart(part)], passages: [repo.id] };
+  }
+  const inRecord = (t) => T.kb.some((p) => RECORD_SECTIONS.has(p.section) && tokens(p.title + ' ' + p.text).includes(t));
+  if (own.every(inRecord)) return null;
+  return { kind: 'decline', reason: 'notfound', text: NOT_FOUND, sources: [] };
+}
+
 
 const MONTH = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
 const DATE = `(?:${MONTH} )?\\d{4}`;
@@ -2816,7 +2964,7 @@ const PAST = new Set(['Developed', 'Published', 'Began', 'Joined', 'Completed', 
   'Curated', 'Graduated', 'Passed', 'Achieved', 'Scored', 'Attended', 'Organised', 'Contributed', 'Took', 'Made', 'Ran', 'Moved']);
 const PASSIVE = new Set(['Elected', 'Awarded', 'Selected', 'Invited', 'Appointed', 'Admitted', 'Granted', 'Nominated', 'Shortlisted']);
 const ING = new Set(['Applying', 'Developing', 'Building', 'Writing', 'Studying', 'Working', 'Learning', 'Preparing', 'Seeking']);
-const AS_WRITTEN = new Set(['repo-docs', 'dataset-docs', 'book-text', 'paper', 'card', 'own']);
+const AS_WRITTEN = new Set(['repo-docs', 'dataset-docs', 'book-text', 'paper', 'card', 'own', 'his']);
 const ROLE = '(?:Assistant|Associate|Officer|Fellow|Researcher|Scientist|Intern|Lecturer|Teacher|Tutor|Demonstrator|Analyst|Engineer|Manager)';
 const DEGREE = '(?:MS|MSc|BS|BSc|MPhil|PhD)';
 
@@ -2838,7 +2986,7 @@ function subject(s) {
 }
 
 const LABELS = [
-  [/^Publication \(/, 'My publication ('], [/^Conference contribution /, 'My conference contribution '], [/^Research: /, 'My research: '],
+  [/^Publication \(/, 'My publication ('], [/^Conference contribution /, 'My conference contribution '], [/^Research: /, ''],
   [/^Daily writing series /, 'My daily writing series '], [/^Book, /, 'My book, '], [/^Contact: /, 'My contact details: '],
   [/^Master's thesis\b/, "My master's thesis"], [/^Chapter (\d+) of Machine Learning for Biology\b/, 'Chapter $1 of my book Machine Learning for Biology'],
   [/^Machine Learning for Biology has\b/, 'My book Machine Learning for Biology has'], [/^Thesis: /, 'My thesis: '],
@@ -2912,9 +3060,10 @@ const ASK_HIM = `You can ask me directly at ${EMAIL}.`;
 const DECLINE_FIRST = {
   offtopic: ASK_HIM,
   personal: ASK_HIM,
-  unpublished: `I only discuss work that is already on my Publications list. ${ASK_HIM}`,
-  weak: `I do not have an answer to that in my site, repositories or book. ${ASK_HIM}`,
-  notfound: `I do not have an answer to that in my site, repositories or book. ${ASK_HIM}`,
+  unpublished: ASK_HIM,
+  weak: ASK_HIM,
+  notfound: ASK_HIM,
+  his: ASK_HIM,
   language: 'I read and answer questions in English. Please ask in English, for example: What is your research about?',
 };
 const CHAT_FIRST = {
@@ -2940,11 +3089,144 @@ function speak(a, voice, { q = '', name = '' } = {}) {
   else if (who && a.parts && a.parts[0] && a.parts[0].section === 'profile') out.reply = 'I am Qasim Hussain.';
   if (a.kind === 'list' && a.text) { let t = a.text; for (const [re, to] of LIST_LEAD) t = t.replace(re, to); out.text = t; }
   if (a.lead) out.lead = a.lead.replace(/^The site does not mention\b/, 'My site does not mention');
-  if (a.also) out.also = { ...a.also, intro: 'My site does not say how I did it. General advice, not my own account:', mention: a.also.mention && turn(a.also.mention) };
+  if (a.also) out.also = { ...a.also, ...(a.also.how ? { intro: 'My site does not say how I did it. General advice, not my own account:' } : {}), mention: a.also.mention && turn(a.also.mention) };
   if (a.kind === 'general' && a.mention) out.mention = turn(a.mention);
   if (a.suggest) out.suggest = a.suggest.map(toYou);
   return out;
 }
+
+
+const SITE = 'https://qasim-hussain-code.github.io/';
+const LINKS = {
+  profile: ['Profile', SITE + '#top'], contact: ['Contact', SITE + '#contact'], about: ['About', SITE + '#about'],
+  record: ['Education and appointments', SITE + '#record'], research: ['Research', SITE + '#research'],
+  publications: ['Publications', SITE + '#publications'], book: ['Book', SITE + '#book'], activity: ['Activity', SITE + '#practice'],
+  skills: ['Skills', SITE + '#methods'], cv: ['Curriculum vitae (PDF)', SITE + 'assets/Qasim_Hussain_CV.pdf'],
+  linkedin: ['LinkedIn', 'https://www.linkedin.com/in/qasim--hussain'], github: ['GitHub', 'https://github.com/Qasim-Hussain-Code'],
+  orcid: ['ORCID', 'https://orcid.org/0009-0000-7097-0262'], scholar: ['Google Scholar', 'https://scholar.google.com/citations?hl=en&user=AjRm7h8AAAAJ'],
+  bookWeb: ['Machine Learning for Biology', SITE + 'machine-learning-for-biology/'],
+  bookPdf: ['Machine Learning for Biology (PDF)', SITE + 'machine-learning-for-biology/machine-learning-for-biology.pdf'],
+  mousebio: ['MouseBio_3D', SITE + 'MouseBio_3D/'], newsMousebio: ['News, November 2026', SITE + '#news'],
+  mousebioPost: ['LinkedIn post', 'https://www.linkedin.com/posts/qasim--hussain_invivo-preclinicalresearch-laboratoryanimalscience-ugcPost-7525489867711991809-Aupt'],
+  controlomics: ['Controlomics', SITE + 'controlomics/'], responsa: ['RESPONSA', 'https://responsa.streamlit.app/'],
+  ironScholar: ['Iron Scholar', 'https://iron-scholar.streamlit.app/'],
+};
+
+const HYBRID = 'a hybrid researcher with expertise in both the wet lab and the dry lab, and I can run the whole loop myself: from an idea, ' +
+  'to an in silico prediction, to wet-lab validation, to publication. Currently, I am a full-time Biomedical Research Assistant at Mackay Memorial Hospital.';
+
+const HIS = [
+  { id: 'intro', test: /^\s*who\s+(is|are)\s+(he|qasim)(\s+hussain)?\s*[?.!]*\s*$|^\s*tell me about (him|himself|qasim)\s*[?.!]*\s*$|\bintroduc\w* (to |of )?(him|qasim|himself)\b|\b(short|brief|quick) (bio|biography|introduction)\b/i,
+    say: 'I am Qasim Hussain, ' + HYBRID, src: ['profile'] },
+  { id: 'name', test: /\bwhat('s| is) (his|qasim'?s) (full )?name\b/i, say: 'I am Qasim Hussain.', src: [] },
+  { id: 'virologist', test: /^\s*is (he|qasim) an? virologist\b/i, say: 'Yes, I am a virologist; ' + HYBRID, src: ['profile'] },
+  { id: 'immunologist', test: /^\s*is (he|qasim) an? immunologist\b/i, say: 'Yes, I am an immunologist; ' + HYBRID, src: ['profile'] },
+  { id: 'kind', test: /^\s*what('s| is)? (his|qasim'?s) (research|background|work)( about)?\s*[?.!]*\s*$|^\s*what (does|do) (he|qasim) work on\s*[?.!]*\s*$|\b(wet|bench)[- ]?lab\b.*\bor\b.*\b(dry|computational)\b|^\s*is (he|qasim) an? (experimental biologist|bioinformatician)\b/i,
+    say: 'I am ' + HYBRID, src: ['profile'] },
+  { id: 'day', him: true, test: /\b(typical|normal|usual)\s+(working\s+)?day\b|\bday[- ]to[- ]day\b|\bdaily (work|routine)\b/i,
+    say: 'I spend my day assembling and comparing bacterial genomes and viral genomes in the morning, predicting how a protein folds or how an immune system will read it, and then testing the prediction in culture in the afternoon.', src: ['about'] },
+  { id: 'drives', him: true, test: /\bwhat (drives|motivates|inspires)\b|\b(his|qasim'?s) motivation\b/i,
+    say: 'All of my research pursuits centre on the idea of pushing the boundaries of the unknown, eventually helping mankind.', src: [] },
+  { id: 'phd-topic', test: /\bwhat will (his|qasim'?s) phd\b|\b(his|qasim'?s) (future |planned )?phd (thesis|dissertation|topic)\b/i,
+    reply: 'I am not sure about that yet.', site: [/^Applying for a fully funded doctoral position/, /Completed the MS in Animal Vaccine Technology/] },
+  { id: 'funding', him: true, test: /\b(fund\w*|scholarships?|stipends?)\b.*\b(phd|doctora\w*)\b|\b(phd|doctora\w*)\b.*\bfund\w*/i,
+    say: 'Yes, I am looking for fully funded opportunities.', src: ['contact'] },
+  { id: 'interview', him: true, test: /\b(available|free) for (an |a )?interviews?\b|\binterview\b.*\btime zones?\b/i,
+    say: 'Yes. I am available for interview across time zones.', src: ['contact'] },
+  { id: 'contact', him: true, test: /\bhow (can|do|should|could|may) (i|we|one) (contact|reach|email|e-mail|write to|get in touch with)\b|\b(his|qasim'?s) (email|e-mail)( address)?\b|\bwhat('s| is) (his|qasim'?s) (email|e-mail|contact)\b/i,
+    say: `You can contact me here: ${EMAIL}.`, src: ['contact'] },
+  { id: 'cv', him: true, test: /\b(cv|curriculum vitae|resume)\b/i, say: 'Yes, here is my CV.', src: ['cv'] },
+  { id: 'mousebio-linkedin', ctx: /^MouseBio_3D$/, test: /^\s*(is|was|has|did|are)\b.*(\bmousebio\w*\b.*\blinkedin\b|\blinkedin\b.*\bmousebio)/i,
+    say: 'Yes, with about 0.6 million impressions across LinkedIn since the first post on 9 November.', src: ['newsMousebio', 'mousebioPost'] },
+  { id: 'linkedin', him: true, test: /\blinkedin\b/i, say: 'Yes, here is my LinkedIn profile.', src: ['linkedin'] },
+  { id: 'github', test: /\b(his|qasim'?s) github\b|\bgithub (profile|account|page|link|handle)\b|\bis (he|qasim) on github\b/i, say: 'Here is my GitHub profile.', src: ['github'] },
+  { id: 'orcid', him: true, test: /\borcid\b/i, say: 'Here is my ORCID profile.', src: ['orcid'] },
+  { id: 'scholar', him: true, test: /\bgoogle scholar\b|\bscholar profile\b/i, say: 'Yes, here is my Google Scholar profile.', src: ['scholar'] },
+  { id: 'thesis', him: true, ctx: /^Antivirals against the PEDV spike protein/, test: /\b(master'?s?|ms|msc)\s+thesis\b(?!.*\b(find|found|show|result|conclu))|\bthesis\b.*\babout\b/i,
+    say: 'My thesis was **In silico drug discovery via high-throughput virtual screening and in vitro validation of novel antivirals of Porcine Epidemic Diarrhea Virus (PEDV)**.', src: ['record'] },
+  { id: 'ms', him: true, test: /\b(his|qasim'?s|the|an?) (ms|msc|master'?s?)( degree)?\b.*\b(in|grade|finish\w*|complet\w*|graduat\w*)\b|\bfinal grade\b|\bwhen did (he|qasim) (finish|complete|graduate)\b/i,
+    site: [/Completed the MS in Animal Vaccine Technology/] },
+  { id: 'independent', him: true, test: /\bindependent (computational )?research\b/i,
+    say: 'I have open sourced more than 90 bioinformatics and computational biology projects.', src: ['github'] },
+  { id: 'research-done', test: /^\s*what research (has|have) (he|qasim) done\b/i,
+    reply: 'I am a hybrid researcher with expertise in both the wet lab and the dry lab, and I can run the whole loop myself: from an idea, to an in silico prediction, to wet-lab validation, to publication.',
+    site: [/to present: Full-time Biomedical Research Assistant/] },
+  { id: 'proudest', him: true, ctx: /^MouseBio_3D$/, test: /\bproud\w*\b/i, say: 'MouseBio_3D.', src: ['mousebio', 'mousebioPost'] },
+  { id: 'bacteria-viruses', him: true, test: /\b(bacteria|bacterial)\b.*\bor\b.*\bvirus(es)?\b|\bvirus(es)?\b.*\bor\b.*\bbacteria\b/i, say: 'Both.', src: ['about'] },
+  { id: 'pedv-methods', test: /\bwhat methods did (he|qasim) use\b.*\b(pedv|antivirals?)\b/i,
+    site: [/^In silico screening and wet laboratory validation/, /^High-throughput docking of compound libraries/] },
+  { id: 'pedv', ctx: /^Antivirals against the PEDV spike protein/, test: /\b(pedv|spike protein)\b.*\b(research|project|work|study|thesis)\b|\b(research|project|work|study) (on|about|into) (the )?pedv\b|^\s*tell me about (his|qasim'?s) research: antivirals against the pedv/i,
+    say: 'I did high-throughput docking of compound libraries against the spike protein, molecular dynamics on the leading poses, then cytotoxicity and virus inhibition assays.', src: ['research'] },
+  { id: 'bakta-why', test: /\bwhy (do|does|did) (bakta and prokka|prokka and bakta|they|the two tools) disagree\b/i,
+    deep: [/^The natural reading of the importance ranking/, /^The model is reading database-search output/, /^Annotation depends on database release/], card: 'Prokaryotic genome annotation' },
+  { id: 'bakta', test: /^\s*tell me about (his|qasim'?s) research: two annotators|^\s*what did "?two annotators[^?]*"? find|\bwhat (did|does) (the )?(bakta|prokka)\b[^?]*\b(find|show)\b|^\s*tell me about (the |his )?(bakta|prokka)\b/i,
+    deep: [/^Product names are what pangenome analyses/, /^The label is disagreement between two software/] },
+  { id: 'campy-find', test: /\bwhat did\b.*\b(gyra|campylobacter|ciprofloxacin)\b.*\b(find|show)\b/i,
+    deep: [/^This one predicts resistance in genetic backgrounds/, /^A single mechanistically specified feature/, /^Nothing here generalises to organisms/] },
+  { id: 'campy-what', test: /\bwhat predicts ciprofloxacin resistance\b/i,
+    deep: [/^Tetracycline and ciprofloxacin resistance in C\. jejuni/, /^This chapter predicts which side of a line an isolate falls on/, /^A single mechanistically specified feature/] },
+  { id: 'campy', test: /^\s*(tell me about|describe)\b.*\b(gyra|campylobacter)\b/i,
+    deep: [/^In Campylobacter, ciprofloxacin resistance is explained/, /^That is a claim about this organism and this drug/, /^The first appears in five isolates/] },
+  { id: 'crc-better', test: /\bhow much better\b.*\b(gradient boosting|stage)\b/i,
+    deep: [/^Stated plainly: gradient boosting/, /^On 176 held-out patients carrying 56 events/] },
+  { id: 'crc', test: /^\s*(tell me about|describe)\b.*\b(colorectal|tumou?r stage)\b|\bwhat did\b.*\b(colorectal|tumou?r stage)\b.*\b(find|show)\b/i,
+    deep: [/^Tumour mutational burden was kept out/, /^The Biotab new tumour event tables/] },
+  { id: 'tmao-find', test: /\bwhat did\b.*\btmao\b.*\b(find|show)\b|\bdid tmao predict\b/i,
+    site: [/^Result: AUC gain/], deep: [/^This chapter's finding is about how to check a claim/] },
+  { id: 'tmao', test: /^\s*(tell me about|describe)\b.*\b(tmao|coronary intervention)\b|\bwhat (is|was) the tmao (project|study|research)\b/i,
+    deep: [/^Impaired renal function raises circulating TMAO/, /^This chapter's finding is about how to check a claim/] },
+  { id: 'flu-find', test: /\bwhat did\b.*\b(influenza|variome)\b.*\b(find|show)\b/i,
+    site: [/^Result: 48 variants/], deep: [/^Deep sequencing of clinical isolates enables the detection/] },
+  { id: 'flu', test: /^\s*(tell me about|describe)\b.*\b(influenza variome|variome)\b/i,
+    deep: [/^A reference-guided variant mapping pipeline for the eight-segment genome/, /^This analysis characterises the variome of a single clinical isolate/] },
+  { id: 'feline-find', test: /\bwhat did\b.*\b(feline|exosome)\b.*\b(find|show)\b/i, site: [/^Treated kidneys showed less renal degeneration/] },
+  { id: 'book-what', test: /^\s*what is machine learning for biology\s*[?.!]*\s*$/i, site: [/^A book in seven chapters/] },
+  { id: 'book-about', test: /\bwhat('s| is) (his|qasim'?s|the) book about\b/i, deep: [/^This book began as a series of daily posts/] },
+  { id: 'book-chapters', test: /\bhow many chapters\b.*\b(book|machine learning for biology)\b/i, site: [/^Machine Learning for Biology has \d+ chapters/] },
+  { id: 'book-online', ctx: /^Book: Machine Learning for Biology$/, test: /\b(read|see|find) (the |his )?book online\b|\bis (the|his) book free\b|\bbook\b.*\bfree\b/i, say: 'Yes, here it is.', src: ['bookWeb'] },
+  { id: 'book-pdf', ctx: /^Book: Machine Learning for Biology$/,
+    test: /^\s*(is there|are there|can i|could i|may i|where can i|do (he|you) have|does (he|qasim) have)\b.*(\b(pdf|epub)\b.*\bbook\b|\bbook\b.*\b(pdf|epub)\b)/i, say: 'Yes, here is the PDF.', src: ['bookPdf'] },
+  { id: 'book-when', test: /\bwhen (was|did) (the|his) book\b|\bbook\b.*\bpublished\s*[?.!]*\s*$/i, site: [/Published the book Machine Learning for Biology/] },
+  { id: 'book-why', ctx: /^Daily writing: Machine Learning for Biology$/, test: /\bwhy did (he|qasim) write (the|his|a) book\b/i,
+    say: 'I ran a daily writing series, Machine Learning for Biology: seventy daily posts in seven chapters, one model and one biological question to each, from logistic regression to k-means. The series is complete and has been rewritten as a book.', src: ['activity'] },
+  { id: 'leakage', test: /\bbook\b.*\bleak\w*|\bleak\w*\b.*\bbook\b/i, deep: [/^Leakage is about how you divide the data/] },
+  { id: 'ife', test: /^\s*what is immunology for everybody\s*[?.!]*\s*$/i,
+    site: [/Began the daily series Immunology for Everybody/],
+    say2: "It covers the basics of the subject from scratch in 165 daily posts and sixteen chapters, each post checked against Janeway's Immunobiology.", src2: ['activity'] },
+  { id: 'try-mousebio', ctx: /^MouseBio_3D$/, test: /\b(try|use|open|test|access)\b.*\bmousebio\w*\b/i, say: 'Yes, you can try it here.', src: ['mousebioPost', 'mousebio'] },
+  { id: 'try-controlomics', ctx: /^Controlomics$/, test: /\b(try|use|open|test|access)\b.*\bcontrolomics\b/i, say: 'Yes, you can try it here.', src: ['controlomics'] },
+  { id: 'try-responsa', ctx: /^RESPONSA$/, test: /\b(try|use|open|test|access)\b.*\bresponsa\b/i, say: 'Yes, you can try it here.', src: ['responsa'] },
+  { id: 'try-iron', ctx: /^Iron Scholar$/, test: /\b(try|use|open|test|access)\b.*\biron scholar\b/i, say: 'Yes, you can try it here.', src: ['ironScholar'] },
+  { id: 'responsa', test: /^\s*what is responsa\s*[?.!]*\s*$/i, deep: [/^RESPONSA \(Response-Explainability/, /^By leveraging a multi-model ensemble approach/, /^RESPONSA addresses the challenge/] },
+  { id: 'iron-for', ctx: /^Iron Scholar$/, test: /\bwho is iron scholar for\b/i, say: 'For people who annotate genomes between sets.', src: ['ironScholar'] },
+  { id: 'mousebio-tutorials', ctx: /^MouseBio_3D$/, test: /\bmousebio\w*\b.*\btutorials?\b|\btutorials?\b.*\bmousebio/i, say: 'It has sixteen guided tutorials.', src: ['mousebio', 'mousebioPost'] },
+  { id: 'mousebio-structures', ctx: /^MouseBio_3D$/, test: /\bmousebio\w*\b.*\bstructures?\b|\bstructures?\b.*\bmousebio/i,
+    say: 'It has 434 structures, each marked as taken from the atlas, traced or simulated.', src: ['mousebio'] },
+  { id: 'ml', ctx: /^Book: Machine Learning for Biology$/, test: /^\s*(does|do|can) (he|qasim) (do|use|know) machine learning\b/i, say: 'Yes, and I wrote a book on it.', src: ['bookWeb'] },
+  { id: 'western', test: /^\s*(can|does|has|did|is) (he|qasim) (\w+ ){0,3}western[- ]blot\w*\s*[?.!]*\s*$/i, say: 'Yes, my laboratory skills include SDS-PAGE and western blotting.', src: ['skills'] },
+  { id: 'git', test: /^\s*(can|does|do|has|have|is) (he|qasim)\b.*\b(git|version[- ]control\w*)\b/i,
+    say: 'Yes, my computing skills include Git and version controlled analysis.', src: ['github'] },
+];
+
+const DECLINE_ALSO = [
+  /\bwhat makes (him|he|qasim) different\b|\bdifferent from other researchers\b/i, /\bwhich countr(y|ies)\b/i, /\bsupervis\w* (a |any )?students?\b/i,
+  /\b(worked|work|working) in industry\b/i, /\bbefore (his|the|an?) (ms|msc|master'?s?)\b/i, /\bwhy did (he|qasim) (move|switch|change|go) from zoology\b/i,
+  /\bthesis\b.*\b(find|found|show|result|conclu)/i, /\bwhat did "?antivirals against the pedv\b/i,
+  /\bwhat methods did (he|qasim) use\b(?!.*\b(pedv|antivirals?)\b)/i,
+  /\bwhich antivirals\b/i, /\bhow many (papers|publications|articles)\b/i, /\b(most recent|latest|newest) (publication|paper|article)\b/i,
+  /\b(papers?|publications?|articles?)\b.*\bfirst author\b|\bfirst author\b.*\b(papers?|publications?|articles?)\b/i, /\bcorresponding author\b/i,
+  /^\s*(has|have|did) (he|qasim) (ever )?published any (papers?|articles?|publications?)\b/i,
+  /\bwhat is (his|qasim'?s) paper\b/i, /\bwhere was "|\bwhere was (his|qasim'?s|the) (?![^?]*\bbook\b)[^?]*\bpublished\b/i, /\bwhich journal\b/i,
+  /\bwhat kind of phd (project|position|topic|programme|program)\b/i,
+  /\bwhere did (he|qasim) (do|get|take|complete|study for|earn) (his|an?|the) (undergraduate|bachelor'?s?|bs|bsc)\b/i,
+  /^\s*(does|do|can|could|has|have|did|is) (he|qasim)\b.*\brhoa\b/i,
+  /^(?=.*\b(he|his|him|qasim)\b).*(\b(animal|murine|avian|mouse|mice|rodent)( and (murine|avian))? models?\b|\bwork with (mice|rats|animals|rodents)\b|\bexperience with (animals|mice|rodents|animal)\b)/i,
+  /^\s*(does|do|can|could|has|have|did|is) (he|qasim)\b.*\bwhole[- ]exome\b/i,
+  /^\s*(does|do|can|could|has|have|did|is) (he|qasim) (\w+ ){0,2}(nf-?core|snakemake)\b(?!-)/i,
+  /\bwhat is (his|qasim'?s) book chapter about\b/i, /\bwhat did (he|qasim) present in\b/i, /\bposter prize\b|\bbest poster\b/i,
+  /\bwho is (the book|his book|mousebio\w*|controlomics|responsa) for\b/i, /\bis (mousebio\w*|controlomics|responsa|iron scholar) open[- ]?source\b/i,
+  /\bwhat is mousebio\w* built (with|on|in)\b/i, /\bwhy (does|do) (he|qasim) work in both\b/i, /^\s*what (is|are) (he|qasim) working on( now)?\s*[?.!]*\s*$/i,
+];
 
 
 (function () {
@@ -2966,7 +3248,7 @@ function speak(a, voice, { q = '', name = '' } = {}) {
   };
   const FOLLOW = {
     research: ["What was his master's thesis about?", 'What predicts ciprofloxacin resistance in Campylobacter?'],
-    publications: ['Which journal published the feline exosome paper?', 'Which conferences has he presented at?'],
+    publications: ['What papers are under review?', 'Which conferences has he presented at?'],
     conferences: ['Which conferences has he presented at?', 'What has he published?'],
     book: ['How many chapters does the book have?', 'Can I read the book online?'],
     skills: ['Which programming languages does he use?', 'Can he do western blotting?'],
@@ -3006,6 +3288,12 @@ function speak(a, voice, { q = '', name = '' } = {}) {
 .aw-thread{max-height:520px;overflow:auto;position:relative;padding-right:4px}
 .aw-turn + .aw-turn{border-top:1px solid var(--aw-line);margin-top:14px;padding-top:14px}
 .aw-you{margin:0 0 8px;font-weight:600}.aw-ans > :last-child{margin-bottom:0}
+.aw.l-thread .aw-thread{margin-top:12px}
+.aw.l-thread .aw-turn{display:flex;flex-direction:column}
+.aw.l-thread .aw-turn + .aw-turn{border-top:0;margin-top:18px;padding-top:0}
+.aw.l-thread .aw-you{align-self:flex-end;max-width:85%;margin:0 0 10px;padding:8px 13px;border-radius:16px 16px 4px 16px;background:var(--aw-btn);color:var(--aw-btnfg);font-weight:500}
+.aw.l-thread .aw-thread > .aw-chips{margin-top:0}
+.aw.l-thread .aw-form{margin-top:12px;flex:none}
 .aw-out,.aw-log,.aw-q,.aw-card,.aw-it,.aw-me{overflow-wrap:anywhere}
 .aw-out:empty{display:none}
 .aw-p{margin:0 0 8px}
@@ -3054,6 +3342,8 @@ function speak(a, voice, { q = '', name = '' } = {}) {
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
   const mail = (h) => h.split(EMAIL).join(`<a href="mailto:${EMAIL}">${EMAIL}</a>`);
+  const ITALIC = /\b(in silico|in vitro|in vivo|ex vivo|in situ|de novo)\b/gi;
+  const fmt = (s) => mail(esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(ITALIC, '<em>$1</em>'));
   function link(o, href, label, full) {
     if (!href) return esc(label);
     const url = href.startsWith('#') ? o.base + href : href;
@@ -3062,6 +3352,8 @@ function speak(a, voice, { q = '', name = '' } = {}) {
   }
   const label = (p) => SHORT[p.section] || (p.section === 'background' || /-docs$|book-text/.test(p.section) ? p.title.split(': ')[0] : p.title);
   const src = (o, p) => link(o, p.href, label(p), p.title) + (p.also || []).map((x) => '; ' + link(o, x.href, x.title)).join('');
+  const linked = (p) => !!(p.href || (p.also && p.also.length));
+  const note = (o, p) => (linked(p) ? ` <span class="aw-qt">(${src(o, p)})</span>` : '');
 
   window.AskWidget = function (root, options) {
     injectCss();
@@ -3079,10 +3371,11 @@ function speak(a, voice, { q = '', name = '' } = {}) {
     const formHtml = `<form class="aw-form" role="search"><label class="aw-sr" for="${uid}-i">${esc(placeholder)}</label>
         <input class="aw-in" id="${uid}-i" type="text" autocomplete="off" placeholder="${esc(placeholder)}" maxlength="200">
         <button class="aw-btn" type="submit" aria-label="${esc(o.button)}">${SEND}</button></form>`;
-    root.innerHTML = `<section class="aw t-${o.theme} l-${o.layout}${o.compact ? ' compact' : ''}" ${aria}>
+    root.innerHTML = `<section class="aw t-${o.theme} l-${o.layout}${thread ? ' l-thread' : ''}${o.compact ? ' compact' : ''}" ${aria}>
       ${o.heading === false ? '' : `<div class="aw-head">${o.icon ? `<span class="aw-ico" aria-hidden="true">${o.icon}</span>` : ''}<h3 class="aw-name" id="${uid}-n">${esc(o.name)}</h3>${o.layout === 'palette' ? '<span class="aw-kbd">/</span>' : ''}${chat || thread ? `<button type="button" class="aw-new"${thread ? ' hidden' : ''}>New chat</button>` : ''}</div>`}
       ${o.tagline ? `<p class="aw-tag">${esc(o.tagline)}</p>` : ''}
-      ${chat ? `<div class="aw-log" aria-live="polite">${welcome}</div>${formHtml}` : `${formHtml}${starters}<div class="aw-out${thread ? ' aw-thread' : ''}" aria-live="polite"></div>`}
+      ${chat ? `<div class="aw-log" aria-live="polite">${welcome}</div>${formHtml}` : thread ? `<div class="aw-out aw-thread" aria-live="polite">${starters}</div>${formHtml}`
+        : `${formHtml}${starters}<div class="aw-out" aria-live="polite"></div>`}
       ${o.notice ? `<p class="aw-note"${o.notice === 'answer' ? ' hidden' : ''}>${esc(noticeText)}${o.report ? ` If an answer is wrong, <a href="mailto:${EMAIL}">tell Qasim</a>.` : ''}</p>` : ''}
     </section>`;
     const box = root.querySelector('.aw'), form = box.querySelector('form'), input = box.querySelector('input');
@@ -3095,24 +3388,24 @@ function speak(a, voice, { q = '', name = '' } = {}) {
     }
     function partsHtml(parts, style) {
       if (!parts.length) return '';
-      if (style === 'sentence') { const top = parts.find((p) => p.rank === 0) || parts[0]; return `<p class="aw-p">${esc(top.text)}</p><p class="aw-more">${link(o, top.href, 'Read it where it stands')}</p>`; }
-      if (style === 'bullets') return `<ul class="aw-list">${parts.map((p) => `<li>${esc(p.text)} <span class="aw-qt">(${src(o, p)})</span></li>`).join('')}</ul>`;
-      if (style === 'cards') return parts.map((p) => `<div class="aw-card"><span class="aw-qt">${src(o, p)}</span>${esc(p.text)}</div>`).join('');
-      if (style === 'plain') return `<p class="aw-p">${esc(parts.map((p) => p.text).join(' '))}</p>${o.sources ? `<p class="aw-src">Sources: ${parts.map((p) => src(o, p)).join('; ')}</p>` : ''}`;
-      return parts.map((p) => `<blockquote class="aw-q"><span class="aw-qt">${src(o, p)}</span>${esc(p.text)}</blockquote>`).join('');
+      if (style === 'sentence') { const top = parts.find((p) => p.rank === 0) || parts[0]; return `<p class="aw-p">${fmt(top.text)}</p>${top.href ? `<p class="aw-more">${link(o, top.href, 'Read it where it stands')}</p>` : ''}`; }
+      if (style === 'bullets') return `<ul class="aw-list">${parts.map((p) => `<li>${fmt(p.text)}${note(o, p)}</li>`).join('')}</ul>`;
+      if (style === 'cards') return parts.map((p) => `<div class="aw-card">${linked(p) ? `<span class="aw-qt">${src(o, p)}</span>` : ''}${fmt(p.text)}</div>`).join('');
+      if (style === 'plain') { const ls = parts.filter(linked); return `<p class="aw-p">${fmt(parts.map((p) => p.text).join(' '))}</p>${o.sources && ls.length ? `<p class="aw-src">Sources: ${ls.map((p) => src(o, p)).join('; ')}</p>` : ''}`; }
+      return parts.map((p) => `<blockquote class="aw-q">${linked(p) ? `<span class="aw-qt">${src(o, p)}</span>` : ''}${fmt(p.text)}</blockquote>`).join('');
     }
     function bodyHtml(a) {
       const parts = groups(a.parts || []);
       const reply = !a.reply ? '' : typeof a.reply === 'string' ? a.reply : a.reply[first ? 'first' : 'third'];
       if (parts.length === 1 && o.style !== 'cards' && o.style !== 'quote' && o.style !== 'sentence') {
-        return `<p class="aw-p">${reply ? esc(reply) + ' ' : ''}${esc(parts[0].text)} <span class="aw-qt">(${src(o, parts[0])})</span></p>`;
+        return `<p class="aw-p">${reply ? fmt(reply) + ' ' : ''}${fmt(parts[0].text)}${note(o, parts[0])}</p>`;
       }
-      return (reply ? `<p class="aw-p">${esc(reply)}</p>` : '') + partsHtml(parts, o.style);
+      return (reply ? `<p class="aw-p">${fmt(reply)}</p>` : '') + partsHtml(parts, o.style);
     }
     function generalHtml(g) {
       let h = `<div class="aw-gen"><p class="aw-lead">${esc(g.intro || (first ? 'General background, not about me:' : 'General background, not about Qasim:'))}</p>`;
-      h += `<div class="aw-card"><span class="aw-qt">${esc(g.title)}</span>${esc(g.text)}</div>`;
-      if (g.list) h += `<p class="aw-ll">${esc(g.list.label)}</p><ul class="aw-list">${g.list.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+      h += `<div class="aw-card"><span class="aw-qt">${esc(g.title)}</span>${fmt(g.text)}</div>`;
+      if (g.list) h += `<p class="aw-ll">${esc(g.list.label)}</p><ul class="aw-list">${g.list.items.map((i) => `<li>${fmt(i)}</li>`).join('')}</ul>`;
       if (g.mention) h += `<p class="aw-lead">${first ? 'Where it comes into my work:' : "Where it comes into Qasim's work:"}</p>` + bodyHtml({ parts: [g.mention] });
       if (g.sources && g.sources.length) h += `<p class="aw-src">Sources: ${g.sources.map((s) => link(o, s.href, s.title)).join('; ')}</p>`;
       return h + '</div>';
@@ -3122,7 +3415,7 @@ function speak(a, voice, { q = '', name = '' } = {}) {
       formal: 'According to his repositories, datasets and book:', terse: '' };
     let lastId = null;
     function answerFor(q) {
-      const raw = (window.AskMe.ask || window.AskMe.answer)(q, { context: lastId });
+      const raw = (window.AskMe.ask || window.AskMe.answer)(q, { context: lastId, voice: o.voice });
       if (raw && (raw.kind === 'answer' || raw.kind === 'premise')) {
         lastId = (raw.parts && raw.parts[0] && raw.parts[0].id) || (raw.more && raw.more.parts && raw.more.parts[0] && raw.more.parts[0].id) || lastId;
       } else if (raw && raw.kind === 'decline') lastId = null;
@@ -3149,17 +3442,20 @@ function speak(a, voice, { q = '', name = '' } = {}) {
         if (lead) h += a.lead && !has ? `<p class="aw-decl">${esc(lead)}</p>` : `<p class="aw-lead">${esc(lead)}</p>`;
         if (a.kind === 'list') {
           const r = shown.reply ? reply : '';
-          h += `<p class="aw-p">${r ? esc(r) + ' ' : ''}${esc(a.text.split(':')[0])}:</p><ul class="aw-list">${a.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+          const ul = (items) => `<ul class="aw-list">${items.map((i) => `<li>${fmt(i)}</li>`).join('')}</ul>`;
+          h += `<p class="aw-p">${r ? fmt(r) + ' ' : ''}${fmt(a.text.split(':')[0])}:</p>`;
+          h += a.groups ? a.groups.map((g) => `<p class="aw-ll">${esc(g.label)}</p>${ul(g.items)}`).join('') : ul(a.items);
           if (o.sources) h += `<p class="aw-src">See ${link(o, a.sources[0].href, 'the section on the page')}.</p>`;
         } else {
+          if (a.also && a.alsoFirst) h += generalHtml(a.also);
           h += bodyHtml(shown);
           if (a.more && a.more.parts.length) {
             h += `<p class="aw-lead">${first ? 'More detail, from my repositories and book:' : 'More detail, from his repositories and book:'}</p>` +
               partsHtml(groups(a.more.parts), ['bullets', 'cards', 'quote'].includes(o.style) ? o.style : 'bullets');
           }
-          if (a.also) h += generalHtml(a.also);
+          if (a.also && !a.alsoFirst) h += generalHtml(a.also);
           if (o.followups && a.parts && a.parts.length) {
-            const f = (FOLLOW[a.parts[0].section] || []).filter((s) => you(s).toLowerCase() !== q.trim().toLowerCase());
+            const f = (FOLLOW[a.parts[0].follow || a.parts[0].section] || []).filter((s) => you(s).toLowerCase() !== q.trim().toLowerCase());
             if (f.length) h += chips(f);
           }
         }
@@ -3204,13 +3500,13 @@ function speak(a, voice, { q = '', name = '' } = {}) {
     }
     const fresh = box.querySelector('.aw-new');
     if (fresh) fresh.addEventListener('click', () => {
-      if (log) log.innerHTML = welcome; else { out.innerHTML = ''; fresh.hidden = true; }
+      if (log) log.innerHTML = welcome; else { out.innerHTML = thread ? starters : ''; fresh.hidden = true; }
       lastId = null; input.value = ''; input.focus();
     });
-    form.addEventListener('submit', (e) => { e.preventDefault(); const q = input.value.trim(); if (q) { render(q); if (log) input.value = ''; } });
+    form.addEventListener('submit', (e) => { e.preventDefault(); const q = input.value.trim(); if (q) { render(q); if (log || thread) input.value = ''; } });
     box.addEventListener('click', (e) => {
       const b = e.target.closest('.aw-chipb'); if (!b) return;
-      input.value = b.textContent; render(b.textContent); if (log) input.value = '';
+      input.value = b.textContent; render(b.textContent); if (log || thread) input.value = '';
     });
     return { ask: (q) => { input.value = q; render(q); } };
   };

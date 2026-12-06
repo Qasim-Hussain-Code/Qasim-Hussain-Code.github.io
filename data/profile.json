@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T21:42:33.174Z",
+  "generated_at": "2026-12-06T12:51:46.592Z",
   "public_repos": 95,
   "datasets": 19,
   "top_datasets": [
@@ -17,15 +17,15 @@
     },
     {
       "id": "qiime2_micobiome_analysis",
-      "downloads_all_time": 757
+      "downloads_all_time": 759
     },
     {
       "id": "hiv_scrnaseq_atlas",
-      "downloads_all_time": 549
+      "downloads_all_time": 550
     },
     {
       "id": "spatial-transcriptomics-atlas-demo",
-      "downloads_all_time": 531
+      "downloads_all_time": 535
     },
     {
       "id": "qiime2_antibiotic_microbiome_analysis",
@@ -33,11 +33,11 @@
     },
     {
       "id": "pan_biosynthetic_gene_cluster_atlas",
-      "downloads_all_time": 484
+      "downloads_all_time": 486
     },
     {
       "id": "PanCancer_scRNA_Atlas",
-      "downloads_all_time": 376
+      "downloads_all_time": 378
     },
     {
       "id": "ppanggolin_pangenomics_helicobacter_pylori",
@@ -45,11 +45,11 @@
     },
     {
       "id": "B.longum_CAZyme_Profiling",
-      "downloads_all_time": 329
+      "downloads_all_time": 330
     },
     {
       "id": "viral_cancer_tcga",
-      "downloads_all_time": 236
+      "downloads_all_time": 238
     }
   ],
   "site_revised": "2026-12-05",

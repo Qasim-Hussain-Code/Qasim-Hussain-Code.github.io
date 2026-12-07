@@ -1,35 +1,35 @@
 {
-  "generated_at": "2026-12-06T12:51:46.592Z",
+  "generated_at": "2026-12-07T14:40:12.657Z",
   "public_repos": 95,
   "datasets": 19,
   "top_datasets": [
     {
       "id": "Campylobacter-PanGWAS",
-      "downloads_all_time": 3774
+      "downloads_all_time": 3775
     },
     {
       "id": "Human_Gut_Microbiome_Atlas",
-      "downloads_all_time": 2790
+      "downloads_all_time": 2793
     },
     {
       "id": "Nature2022_Spneumo_Pangenome",
-      "downloads_all_time": 1634
+      "downloads_all_time": 1636
     },
     {
       "id": "qiime2_micobiome_analysis",
-      "downloads_all_time": 759
+      "downloads_all_time": 762
     },
     {
       "id": "hiv_scrnaseq_atlas",
-      "downloads_all_time": 550
+      "downloads_all_time": 551
     },
     {
       "id": "spatial-transcriptomics-atlas-demo",
-      "downloads_all_time": 535
+      "downloads_all_time": 540
     },
     {
       "id": "qiime2_antibiotic_microbiome_analysis",
-      "downloads_all_time": 528
+      "downloads_all_time": 529
     },
     {
       "id": "pan_biosynthetic_gene_cluster_atlas",
@@ -37,7 +37,7 @@
     },
     {
       "id": "PanCancer_scRNA_Atlas",
-      "downloads_all_time": 378
+      "downloads_all_time": 379
     },
     {
       "id": "ppanggolin_pangenomics_helicobacter_pylori",
@@ -45,13 +45,13 @@
     },
     {
       "id": "B.longum_CAZyme_Profiling",
-      "downloads_all_time": 330
+      "downloads_all_time": 332
     },
     {
       "id": "viral_cancer_tcga",
       "downloads_all_time": 238
     }
   ],
-  "site_revised": "2026-12-05",
+  "site_revised": "2026-12-07",
   "models": 0
 }

@@ -2945,14 +2945,14 @@ function skillLines(T) {
 const SKILL_LISTS = [
   [/\b(laboratory|lab|wet[- ]?lab|bench) (techniques?|skills?|methods?|experience)\b/i, 'Laboratory', 'laboratory'],
   [/\b(computing|computational|programming|coding|software) (skills?|languages?|tools?)\b|\bprogramming languages?\b/i, 'Computing', 'computing'],
-  [/\b(sequencing|ngs|omics)( analysis| analyses)? (skills?|techniques?|methods?|experience)\b|\bwhat sequencing\b/i, 'Sequencing analysis', 'sequencing analysis'],
+  [/\b(sequencing|ngs|omics)( analysis| analyses)? (skills?|techniques?|methods?|experience)\b|\bwhat (sequencing|omics)\b/i, 'Omics analysis', 'omics analysis'],
   [/\bstructural (bioinformatics|biology)\b/i, 'Structural bioinformatics', 'structural bioinformatics'],
 ];
 const ALL_SKILLS = /^\s*what (are|is) (his|qasim'?s) skills?\b|\b(list|all) (of )?(his |qasim'?s )?skills\b|^\s*(what|which) skills (does|do|has|have) (he|qasim)\b/i;
 
 const SKILLS_WORD = /^\s*(his |qasim'?s )?skills?\s*[?.!]*\s*$/i;
 const BIOINF = /\bbioinf\w*\b/i;
-const DRY = ['Sequencing analysis', 'Structural bioinformatics', 'Computing'];
+const DRY = ['Omics analysis', 'Structural bioinformatics', 'Computing'];
 function skillsList(T, q) {
   const word = SKILLS_WORD.test(q);
   if (!ABOUT_HIM.test(q) && !word) return null;

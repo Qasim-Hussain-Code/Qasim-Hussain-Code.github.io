@@ -67,7 +67,10 @@ async function profile() {
     TOKEN ? { headers: { Authorization: `bearer ${TOKEN}` } } : undefined);
   if (rev.ok) {
     const c = await rev.json();
-    if (Array.isArray(c) && c[0]?.commit?.committer?.date) out.site_revised = c[0].commit.committer.date.slice(0, 10);
+    if (Array.isArray(c) && c[0]?.commit?.committer?.date) {
+      // as the date in Taipei, where he works: GitHub gives UTC, up to eight hours behind
+      out.site_revised = new Date(Date.parse(c[0].commit.committer.date) + 8 * 3600e3).toISOString().slice(0, 10);
+    }
   }
 
   const hm = await fetch(`https://huggingface.co/api/models?author=${HF}&limit=200`);

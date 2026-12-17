@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/**", ".github/workflows/refresh.yml"]
+    paths: ["index.html", "scripts/**", ".github/workflows/refresh.yml"]
 
 permissions:
   contents: write

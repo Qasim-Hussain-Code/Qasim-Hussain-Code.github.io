@@ -690,6 +690,47 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 .head h2::after{content:none}
 </style>
 <style>
+/* Featured work: the dated list of outside mentions, and the "Get started" walk-through through them (G7 of the
+   designs of 23 December 2026) */
+.ml{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.ml li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;padding:13px 0;border-bottom:1px solid var(--line-soft);font-size:16.5px;line-height:1.55}
+.ml time{font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--mute);font-size:15px}
+.ml a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+@media (max-width:640px){.ml li{grid-template-columns:1fr;gap:2px}}
+
+#tour[hidden]{display:none!important}
+html.touring .ask-greet{display:none!important}
+#tour{position:fixed;inset:0;z-index:90;display:flex;font-size:16px;line-height:1.55}
+#tour .t-back{position:absolute;inset:0;background:rgba(10,22,33,.55)}
+#tour .t-card{position:relative;box-sizing:border-box}
+#tour .t-slide{display:none}#tour .t-slide.on{display:block}
+#tour .t-kick{margin:0 0 10px;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+#tour .t-pills{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+#tour .t-pills button{width:34px;height:34px;border-radius:999px;font:700 14px/1 inherit;cursor:pointer;border:2px solid currentColor;background:transparent;color:inherit;opacity:.75}
+#tour .t-pills button[aria-current="step"]{opacity:1}
+#tour h2{margin:0 0 2px;font-size:24px;line-height:1.25;color:inherit;font-weight:700}
+#tour .t-when{margin:0 0 10px;font-size:14px;opacity:.85}
+#tour .t-what{margin:0 0 12px}
+#tour .t-links a{margin-right:14px;text-decoration:underline;text-underline-offset:3px}
+#tour .t-nav{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+#tour .t-count{margin-right:auto;font-size:14px;opacity:.85}
+#tour .t-nav button{font:600 15px/1 inherit;padding:11px 18px;border-radius:999px;cursor:pointer;border:2px solid transparent}
+#tour .t-skip{background:transparent;text-decoration:underline;text-underline-offset:3px;padding-left:4px!important;padding-right:4px!important}
+#tour button:focus-visible,#tour a:focus-visible{outline:3px solid #FFC65C;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){#tour .t-slide.on{animation:tIn .28s ease-out}}
+@keyframes tIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+#tour{align-items:center;justify-content:center;padding:16px}
+#tour .t-card{width:min(720px,100%);background:#fff;color:#1F2A37;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.3);display:grid;grid-template-columns:200px minmax(0,1fr);overflow:hidden}
+#tour .t-side{background:#0047AB;color:#fff;padding:24px 20px}#tour .t-main{padding:24px 24px 20px}
+#tour .t-kick{color:#CBD8EE}#tour .t-pills{flex-direction:column}
+#tour .t-pills button{color:#CBD8EE}#tour .t-pills button[aria-current="step"]{background:#fff;color:#0047AB;border-color:#fff}
+#tour .t-pills button.done{background:rgba(255,255,255,.18)}
+#tour h2{color:#0B1F3A}#tour a{color:#0047AB}#tour .t-next{background:#0047AB;color:#fff}#tour .t-prev{background:#fff;color:#0047AB;border-color:#0047AB!important}#tour .t-skip{color:#4B5563}
+@media (max-width:640px){#tour .t-card{grid-template-columns:1fr}#tour .t-pills{flex-direction:row}#tour .t-side{padding:18px 20px 4px}}
+
+</style>
+<style>
 /* the Ask box (QASIMAI): a button in the bottom right corner, the Q mark and "Ask", opens it; the back-to-top
    arrow sits above the button */
 .ask-x{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;
@@ -742,45 +783,6 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 .ask-gt{font-weight:600}
 @media (prefers-reduced-motion:no-preference){.ask-fab.hint{animation:askRing 1.8s ease-out 3}}
 @keyframes askRing{0%{box-shadow:0 0 0 0 rgba(186,230,253,.95),0 10px 26px rgba(8,47,73,.28)}100%{box-shadow:0 0 0 16px rgba(186,230,253,0),0 10px 26px rgba(8,47,73,.28)}}
-
-/* Featured work: the dated list of outside mentions, and the "Get started" walk-through through them (G7 of the
-   designs of 23 December 2026) */
-.ml{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
-.ml li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;padding:13px 0;border-bottom:1px solid var(--line-soft);font-size:16.5px;line-height:1.55}
-.ml time{font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--mute);font-size:15px}
-.ml a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-@media (max-width:640px){.ml li{grid-template-columns:1fr;gap:2px}}
-
-#tour[hidden]{display:none!important}
-html.touring .ask-greet{display:none!important}
-#tour{position:fixed;inset:0;z-index:90;display:flex;font-size:16px;line-height:1.55}
-#tour .t-back{position:absolute;inset:0;background:rgba(10,22,33,.55)}
-#tour .t-card{position:relative;box-sizing:border-box}
-#tour .t-slide{display:none}#tour .t-slide.on{display:block}
-#tour .t-kick{margin:0 0 10px;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
-#tour .t-pills{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
-#tour .t-pills button{width:34px;height:34px;border-radius:999px;font:700 14px/1 inherit;cursor:pointer;border:2px solid currentColor;background:transparent;color:inherit;opacity:.75}
-#tour .t-pills button[aria-current="step"]{opacity:1}
-#tour h2{margin:0 0 2px;font-size:24px;line-height:1.25;color:inherit;font-weight:700}
-#tour .t-when{margin:0 0 10px;font-size:14px;opacity:.85}
-#tour .t-what{margin:0 0 12px}
-#tour .t-links a{margin-right:14px;text-decoration:underline;text-underline-offset:3px}
-#tour .t-nav{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
-#tour .t-count{margin-right:auto;font-size:14px;opacity:.85}
-#tour .t-nav button{font:600 15px/1 inherit;padding:11px 18px;border-radius:999px;cursor:pointer;border:2px solid transparent}
-#tour .t-skip{background:transparent;text-decoration:underline;text-underline-offset:3px;padding-left:4px!important;padding-right:4px!important}
-#tour button:focus-visible,#tour a:focus-visible{outline:3px solid #FFC65C;outline-offset:2px}
-@media (prefers-reduced-motion:no-preference){#tour .t-slide.on{animation:tIn .28s ease-out}}
-@keyframes tIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-
-#tour{align-items:center;justify-content:center;padding:16px}
-#tour .t-card{width:min(720px,100%);background:#fff;color:#1F2A37;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.3);display:grid;grid-template-columns:200px minmax(0,1fr);overflow:hidden}
-#tour .t-side{background:#0047AB;color:#fff;padding:24px 20px}#tour .t-main{padding:24px 24px 20px}
-#tour .t-kick{color:#CBD8EE}#tour .t-pills{flex-direction:column}
-#tour .t-pills button{color:#CBD8EE}#tour .t-pills button[aria-current="step"]{background:#fff;color:#0047AB;border-color:#fff}
-#tour .t-pills button.done{background:rgba(255,255,255,.18)}
-#tour h2{color:#0B1F3A}#tour a{color:#0047AB}#tour .t-next{background:#0047AB;color:#fff}#tour .t-prev{background:#fff;color:#0047AB;border-color:#0047AB!important}#tour .t-skip{color:#4B5563}
-@media (max-width:640px){#tour .t-card{grid-template-columns:1fr}#tour .t-pills{flex-direction:row}#tour .t-side{padding:18px 20px 4px}}
 </style>
 </head>
 <body>
@@ -2029,6 +2031,32 @@ fetch('data/profile.json').then(function(r){return r.ok?r.json():null;}).then(fu
     b.setAttribute('aria-pressed',String(p));});
   if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){
     s.classList.toggle('off',!e.isIntersecting);});}).observe(s);}
+})();
+</script>
+<div id="tour" role="dialog" aria-modal="true" aria-label="Featured work, four mentions" hidden><div class="t-back"></div><div class="t-card"><div class="t-side"><p class="t-kick">Featured work</p><ol class="t-pills"><li><button type="button" aria-label="Mention 1 of 4">1</button></li><li><button type="button" aria-label="Mention 2 of 4">2</button></li><li><button type="button" aria-label="Mention 3 of 4">3</button></li><li><button type="button" aria-label="Mention 4 of 4">4</button></li></ol></div><div class="t-main"><div class="t-slide" data-i="0"><h2>Norecopa</h2><p class="t-when">2 December 2026</p><p class="t-what">Norecopa, Norway's national platform for the 3Rs, featured MouseBio_3D in its newsletter no. 7-2026.</p><p class="t-links"><a href="https://norecopa.no/news/newsletters/7-2026/" target="_blank" rel="noopener">Newsletter<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-slide" data-i="1"><h2>BioDiorama</h2><p class="t-when">As of December 2026</p><p class="t-what">BioDiorama, a library of scientific illustrations, credits the living mouse of MouseBio_3D among its data sources.</p><p class="t-links"><a href="https://biodiorama.com/privacy.html" target="_blank" rel="noopener">Data credits<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-slide" data-i="2"><h2>ClassTodo</h2><p class="t-when">As of December 2026</p><p class="t-what">The PhenoVoxel animal atlas of ClassTodo lists MouseBio_3D among the sources of its house mouse page.</p><p class="t-links"><a href="https://classtodo.com/en/atlas/phenovoxel/?specimen=mus-musculus" target="_blank" rel="noopener">House mouse page<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-slide" data-i="3"><h2>bioRxiv preprint</h2><p class="t-when">26 August 2026</p><p class="t-what">A bioRxiv preprint on multidrug resistance in <em>Klebsiella pneumoniae</em> cites my campylobacter_amr_phenotype_prediction repository, the analysis behind chapter 1 of <em>Machine Learning for Biology</em>, Predicting antibiotic resistance from a genome.</p><p class="t-links"><a href="https://doi.org/10.64898/2026.08.25.747089" target="_blank" rel="noopener">Preprint, note 32<span class="sr"> (opens in a new tab)</span></a> <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html" target="_blank" rel="noopener">Chapter 1<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-nav"><span class="t-count" aria-live="polite"></span><button type="button" class="t-skip">Skip</button><button type="button" class="t-prev">Back</button><button type="button" class="t-next">Next</button></div></div></div></div><script>
+(function(){
+  var t=document.getElementById('tour');if(!t)return;
+  var slides=t.querySelectorAll('.t-slide'),pills=t.querySelectorAll('.t-pills button'),n=slides.length,i=0,
+      next=t.querySelector('.t-next'),prev=t.querySelector('.t-prev'),count=t.querySelector('.t-count'),before=null;
+  function show(k){i=k;slides.forEach(function(s,j){s.classList.toggle('on',j===k);});
+    pills.forEach(function(p,j){if(j===k)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current');p.classList.toggle('done',j<k);});
+    count.textContent=(k+1)+' of '+n;prev.hidden=k===0;next.textContent=k===n-1?'Enter the site':'Next';}
+  function close(){t.hidden=true;document.documentElement.style.overflow='';document.documentElement.classList.remove('touring');document.dispatchEvent(new Event('tour:done'));var top=document.getElementById('top')||document.body;
+    if(top.tabIndex<0)top.tabIndex=-1;top.focus({preventScroll:true});scrollTo(0,0);}
+  next.addEventListener('click',function(){if(i<n-1)show(i+1);else close();});
+  prev.addEventListener('click',function(){if(i>0)show(i-1);});
+  t.querySelector('.t-skip').addEventListener('click',close);
+  pills.forEach(function(p,j){p.addEventListener('click',function(){show(j);});});
+  t.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.key==='ArrowRight'&&i<n-1)show(i+1);if(e.key==='ArrowLeft'&&i>0)show(i-1);
+    if(e.key==='Tab'){var f=[].filter.call(t.querySelectorAll('button,a[href]'),function(x){return x.offsetParent!==null;});
+      if(!f.length)return;var a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+  show(0);
+  if(location.hash&&location.hash.length>1)return;
+  setTimeout(function(){t.hidden=false;document.documentElement.style.overflow='hidden';document.documentElement.classList.add('touring');
+    var g=document.querySelector('.ask-greet');if(g)g.hidden=true;next.focus();},1000);
 })();
 </script>
 <script>
@@ -4043,31 +4071,6 @@ window.buildTwin=buildTwin;window.ask=ask;window.speak=speak;window.toYou=toYou;
   pop.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a)closeAsk(false);});
 })();
 </script>
-<div id="tour" role="dialog" aria-modal="true" aria-label="Featured work, four mentions" hidden><div class="t-back"></div><div class="t-card"><div class="t-side"><p class="t-kick">Featured work</p><ol class="t-pills"><li><button type="button" aria-label="Mention 1 of 4">1</button></li><li><button type="button" aria-label="Mention 2 of 4">2</button></li><li><button type="button" aria-label="Mention 3 of 4">3</button></li><li><button type="button" aria-label="Mention 4 of 4">4</button></li></ol></div><div class="t-main"><div class="t-slide" data-i="0"><h2>Norecopa</h2><p class="t-when">2 December 2026</p><p class="t-what">Norecopa, Norway's national platform for the 3Rs, featured MouseBio_3D in its newsletter no. 7-2026.</p><p class="t-links"><a href="https://norecopa.no/news/newsletters/7-2026/" target="_blank" rel="noopener">Newsletter<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-slide" data-i="1"><h2>BioDiorama</h2><p class="t-when">As of December 2026</p><p class="t-what">BioDiorama, a library of scientific illustrations, credits the living mouse of MouseBio_3D among its data sources.</p><p class="t-links"><a href="https://biodiorama.com/privacy.html" target="_blank" rel="noopener">Data credits<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-slide" data-i="2"><h2>ClassTodo</h2><p class="t-when">As of December 2026</p><p class="t-what">The PhenoVoxel animal atlas of ClassTodo lists MouseBio_3D among the sources of its house mouse page.</p><p class="t-links"><a href="https://classtodo.com/en/atlas/phenovoxel/?specimen=mus-musculus" target="_blank" rel="noopener">House mouse page<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-slide" data-i="3"><h2>bioRxiv preprint</h2><p class="t-when">26 August 2026</p><p class="t-what">A bioRxiv preprint on multidrug resistance in <em>Klebsiella pneumoniae</em> cites my campylobacter_amr_phenotype_prediction repository, the analysis behind chapter 1 of <em>Machine Learning for Biology</em>, Predicting antibiotic resistance from a genome.</p><p class="t-links"><a href="https://doi.org/10.64898/2026.08.25.747089" target="_blank" rel="noopener">Preprint, note 32<span class="sr"> (opens in a new tab)</span></a> <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html" target="_blank" rel="noopener">Chapter 1<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-nav"><span class="t-count" aria-live="polite"></span><button type="button" class="t-skip">Skip</button><button type="button" class="t-prev">Back</button><button type="button" class="t-next">Next</button></div></div></div></div><script>
-(function(){
-  var t=document.getElementById('tour');if(!t)return;
-  var slides=t.querySelectorAll('.t-slide'),pills=t.querySelectorAll('.t-pills button'),n=slides.length,i=0,
-      next=t.querySelector('.t-next'),prev=t.querySelector('.t-prev'),count=t.querySelector('.t-count'),before=null;
-  function show(k){i=k;slides.forEach(function(s,j){s.classList.toggle('on',j===k);});
-    pills.forEach(function(p,j){if(j===k)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current');p.classList.toggle('done',j<k);});
-    count.textContent=(k+1)+' of '+n;prev.hidden=k===0;next.textContent=k===n-1?'Enter the site':'Next';}
-  function close(){t.hidden=true;document.documentElement.style.overflow='';document.documentElement.classList.remove('touring');document.dispatchEvent(new Event('tour:done'));var top=document.getElementById('top')||document.body;
-    if(top.tabIndex<0)top.tabIndex=-1;top.focus({preventScroll:true});scrollTo(0,0);}
-  next.addEventListener('click',function(){if(i<n-1)show(i+1);else close();});
-  prev.addEventListener('click',function(){if(i>0)show(i-1);});
-  t.querySelector('.t-skip').addEventListener('click',close);
-  pills.forEach(function(p,j){p.addEventListener('click',function(){show(j);});});
-  t.addEventListener('keydown',function(e){
-    if(e.key==='Escape'){e.preventDefault();close();return;}
-    if(e.key==='ArrowRight'&&i<n-1)show(i+1);if(e.key==='ArrowLeft'&&i>0)show(i-1);
-    if(e.key==='Tab'){var f=[].filter.call(t.querySelectorAll('button,a[href]'),function(x){return x.offsetParent!==null;});
-      if(!f.length)return;var a=f[0],z=f[f.length-1];
-      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
-  show(0);
-  if(location.hash&&location.hash.length>1)return;
-  setTimeout(function(){t.hidden=false;document.documentElement.style.overflow='hidden';document.documentElement.classList.add('touring');
-    var g=document.querySelector('.ask-greet');if(g)g.hidden=true;next.focus();},1000);
-})();
-</script>
+
 </body>
 </html>

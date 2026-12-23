@@ -742,6 +742,45 @@ main > section:nth-of-type(odd){background:var(--sunken)}
 .ask-gt{font-weight:600}
 @media (prefers-reduced-motion:no-preference){.ask-fab.hint{animation:askRing 1.8s ease-out 3}}
 @keyframes askRing{0%{box-shadow:0 0 0 0 rgba(186,230,253,.95),0 10px 26px rgba(8,47,73,.28)}100%{box-shadow:0 0 0 16px rgba(186,230,253,0),0 10px 26px rgba(8,47,73,.28)}}
+
+/* Featured work: the dated list of outside mentions, and the "Get started" walk-through through them (G7 of the
+   designs of 23 December 2026) */
+.ml{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.ml li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;padding:13px 0;border-bottom:1px solid var(--line-soft);font-size:16.5px;line-height:1.55}
+.ml time{font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--mute);font-size:15px}
+.ml a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+@media (max-width:640px){.ml li{grid-template-columns:1fr;gap:2px}}
+
+#tour[hidden]{display:none!important}
+html.touring .ask-greet{display:none!important}
+#tour{position:fixed;inset:0;z-index:90;display:flex;font-size:16px;line-height:1.55}
+#tour .t-back{position:absolute;inset:0;background:rgba(10,22,33,.55)}
+#tour .t-card{position:relative;box-sizing:border-box}
+#tour .t-slide{display:none}#tour .t-slide.on{display:block}
+#tour .t-kick{margin:0 0 10px;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+#tour .t-pills{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+#tour .t-pills button{width:34px;height:34px;border-radius:999px;font:700 14px/1 inherit;cursor:pointer;border:2px solid currentColor;background:transparent;color:inherit;opacity:.75}
+#tour .t-pills button[aria-current="step"]{opacity:1}
+#tour h2{margin:0 0 2px;font-size:24px;line-height:1.25;color:inherit;font-weight:700}
+#tour .t-when{margin:0 0 10px;font-size:14px;opacity:.85}
+#tour .t-what{margin:0 0 12px}
+#tour .t-links a{margin-right:14px;text-decoration:underline;text-underline-offset:3px}
+#tour .t-nav{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+#tour .t-count{margin-right:auto;font-size:14px;opacity:.85}
+#tour .t-nav button{font:600 15px/1 inherit;padding:11px 18px;border-radius:999px;cursor:pointer;border:2px solid transparent}
+#tour .t-skip{background:transparent;text-decoration:underline;text-underline-offset:3px;padding-left:4px!important;padding-right:4px!important}
+#tour button:focus-visible,#tour a:focus-visible{outline:3px solid #FFC65C;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){#tour .t-slide.on{animation:tIn .28s ease-out}}
+@keyframes tIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+#tour{align-items:center;justify-content:center;padding:16px}
+#tour .t-card{width:min(720px,100%);background:#fff;color:#1F2A37;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.3);display:grid;grid-template-columns:200px minmax(0,1fr);overflow:hidden}
+#tour .t-side{background:#0047AB;color:#fff;padding:24px 20px}#tour .t-main{padding:24px 24px 20px}
+#tour .t-kick{color:#CBD8EE}#tour .t-pills{flex-direction:column}
+#tour .t-pills button{color:#CBD8EE}#tour .t-pills button[aria-current="step"]{background:#fff;color:#0047AB;border-color:#fff}
+#tour .t-pills button.done{background:rgba(255,255,255,.18)}
+#tour h2{color:#0B1F3A}#tour a{color:#0047AB}#tour .t-next{background:#0047AB;color:#fff}#tour .t-prev{background:#fff;color:#0047AB;border-color:#0047AB!important}#tour .t-skip{color:#4B5563}
+@media (max-width:640px){#tour .t-card{grid-template-columns:1fr}#tour .t-pills{flex-direction:row}#tour .t-side{padding:18px 20px 4px}}
 </style>
 </head>
 <body>
@@ -751,7 +790,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
   <div class="wrap top">
     <a class="mark" href="#top"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="3.1"/><path fill="currentColor" d="M43.97 50.29Q42.3 50.29 40.89 49.56Q39.48 48.83 38.17 47.22Q36.86 45.62 35.5 43.05Q34.66 43.27 33.77 43.39Q32.88 43.5 31.95 43.5Q28.03 43.5 25.16 41.8Q22.29 40.1 20.74 37.07Q19.19 34.04 19.19 30.01Q19.19 25.5 20.82 22.26Q22.45 19.01 25.41 17.26Q28.38 15.5 32.38 15.5Q36.14 15.5 38.96 17.13Q41.77 18.75 43.35 21.75Q44.93 24.74 44.93 28.82Q44.93 33.04 43.42 36.32Q41.91 39.6 39.1 41.47Q40.37 43.25 41.37 44.32Q42.38 45.39 43.32 45.87Q44.25 46.35 45.19 46.35Q46.6 46.35 47.77 45.93Q48.94 45.5 50.28 44.5L51.15 45.75Q49.99 47.36 48.85 48.36Q47.71 49.36 46.52 49.83Q45.33 50.29 43.97 50.29ZM32.39 40.8Q33.01 40.8 33.47 40.75Q33.93 40.71 34.2 40.61Q33.48 39.19 32.83 38.17Q32.18 37.15 31.56 36.51Q30.94 35.86 30.31 35.55Q29.68 35.25 28.98 35.25Q27.98 35.25 27.23 35.66Q26.47 36.07 25.77 36.9Q26.46 38.17 27.43 39.02Q28.4 39.88 29.66 40.34Q30.92 40.8 32.39 40.8ZM37.26 38.72Q38.58 37.42 39.27 35.09Q39.97 32.75 39.97 29.55Q39.97 26.78 39.41 24.67Q38.85 22.55 37.82 21.09Q36.78 19.64 35.27 18.89Q33.77 18.15 31.85 18.15Q30 18.15 28.56 18.84Q27.12 19.54 26.12 20.93Q25.12 22.31 24.6 24.39Q24.08 26.46 24.08 29.22Q24.08 30.93 24.31 32.38Q24.55 33.83 25.04 35.1Q26.09 33.98 27.15 33.45Q28.22 32.91 29.66 32.91Q30.96 32.91 32.17 33.53Q33.38 34.16 34.62 35.44Q35.86 36.73 37.26 38.72Z"/></svg>Qasim Hussain</a>
     <nav class="nav" id="navD" aria-label="Sections">
-      <a href="#news">News</a><a href="#code">Repositories</a><a href="#practice">Activity</a><a href="#book">Book</a><a href="#data">Datasets</a><a href="#apps">Applications</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#record">Background</a><a href="#methods">Skills</a>
+      <a href="#featured">Featured</a><a href="#news">News</a><a href="#code">Repositories</a><a href="#practice">Activity</a><a href="#book">Book</a><a href="#data">Datasets</a><a href="#apps">Applications</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#record">Background</a><a href="#methods">Skills</a>
     </nav>
     <div class="act">
       <a class="btn" href="#contact" style="height:36px;padding:0 15px;font-size:13.5px">Contact</a>
@@ -759,16 +798,25 @@ main > section:nth-of-type(odd){background:var(--sunken)}
   </div>
 </header>
 <nav class="navm" aria-label="Sections"><div class="wrap row" id="navM">
-  <a href="#news">News</a><a href="#code">Repositories</a><a href="#practice">Activity</a><a href="#book">Book</a><a href="#data">Datasets</a><a href="#apps">Applications</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#record">Background</a><a href="#methods">Skills</a><a href="#contact">Contact</a>
+  <a href="#featured">Featured</a><a href="#news">News</a><a href="#code">Repositories</a><a href="#practice">Activity</a><a href="#book">Book</a><a href="#data">Datasets</a><a href="#apps">Applications</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#record">Background</a><a href="#methods">Skills</a><a href="#contact">Contact</a>
 </div></nav>
 
 <main id="main">
 <div class="band">
-<div class="x-hero x-L-trio x-bg-band y-shape-glow" id="top"><div class="x-in wrap"><div class="x-text"><h1 class="x-name">Qasim Hussain</h1><p class="x-role">Experimental Biologist and Bioinformatician</p><p class="x-aff">Full-time Biomedical Research Assistant, Mackay Memorial Hospital</p><div class="x-btns"><a class="x-btn x-btn-1" href="#research">Read the research</a><a class="x-btn" href="assets/Qasim_Hussain_CV.pdf">Curriculum vitae</a><a class="x-btn" href="mailto:qasimhussain6798@gmail.com">Write to me</a></div><ul class="x-tags x-tags-dots"><li>MS Animal Vaccine Technology, NPUST</li><li>Author of Machine Learning for Biology</li><li>Developer of MouseBio_3D</li></ul></div><figure class="y-photo"><img class="x-cutimg" src="assets/portrait-cut.webp" width="1100" height="1595" alt="Studio portrait of Qasim Hussain in a black jacket over a grey shirt."></figure><nav class="y-toc y-toc-glass" aria-label="Contents"><p class="y-toc-h">Contents</p><ol><li><a href="#news">News</a></li><li><a href="#code">Repositories</a></li><li><a href="#practice">Activity</a></li><li><a href="#book">Book</a></li><li><a href="#data">Datasets</a></li><li><a href="#apps">Applications</a></li><li><a href="#research">Research</a></li><li><a href="#publications">Publications</a></li><li><a href="#record">Background</a></li><li><a href="#methods">Skills</a></li></ol></nav></div></div>
+<div class="x-hero x-L-trio x-bg-band y-shape-glow" id="top"><div class="x-in wrap"><div class="x-text"><h1 class="x-name">Qasim Hussain</h1><p class="x-role">Experimental Biologist and Bioinformatician</p><p class="x-aff">Full-time Biomedical Research Assistant, Mackay Memorial Hospital</p><div class="x-btns"><a class="x-btn x-btn-1" href="#research">Read the research</a><a class="x-btn" href="assets/Qasim_Hussain_CV.pdf">Curriculum vitae</a><a class="x-btn" href="mailto:qasimhussain6798@gmail.com">Write to me</a></div><ul class="x-tags x-tags-dots"><li>MS Animal Vaccine Technology, NPUST</li><li>Author of Machine Learning for Biology</li><li>Developer of MouseBio_3D</li></ul></div><figure class="y-photo"><img class="x-cutimg" src="assets/portrait-cut.webp" width="1100" height="1595" alt="Studio portrait of Qasim Hussain in a black jacket over a grey shirt."></figure><nav class="y-toc y-toc-glass" aria-label="Contents"><p class="y-toc-h">Contents</p><ol><li><a href="#featured">Featured work</a></li><li><a href="#news">News</a></li><li><a href="#code">Repositories</a></li><li><a href="#practice">Activity</a></li><li><a href="#book">Book</a></li><li><a href="#data">Datasets</a></li><li><a href="#apps">Applications</a></li><li><a href="#research">Research</a></li><li><a href="#publications">Publications</a></li><li><a href="#record">Background</a></li><li><a href="#methods">Skills</a></li></ol></nav></div></div>
 </div>
 
 <div class="z-flow" id="skillStrip"><div class="z-row" aria-hidden="true"><div class="z-track"><span class="z-cp"><span class="z-i">Virology</span><span class="z-i">Viral genomics</span><span class="z-i">Comparative genomics</span><span class="z-i">Pangenomics</span><span class="z-i">Microbiome science</span><span class="z-i">Vaccine technology</span><span class="z-i">Machine learning for biology</span><span class="z-g">Laboratory</span><span class="z-i">Cell culture</span><span class="z-i">Virus culture and titration</span><span class="z-i">RT-qPCR</span><span class="z-i">Nuclear protein extraction</span><span class="z-i">Immunoprecipitation</span><span class="z-i">Western blotting</span><span class="z-i">RhoA activation assay</span><span class="z-i">Confocal microscopy</span><span class="z-i">Cryosectioning</span><span class="z-i">Murine and avian model handling</span><span class="z-g">Omics analysis</span><span class="z-i">Whole genome sequencing</span><span class="z-i">Single cell RNA sequencing</span><span class="z-i">Spatial transcriptomics</span><span class="z-i">Shotgun metagenomics</span><span class="z-i">Pangenomics</span><span class="z-i">Metabolomics</span><span class="z-i">Multi-omics integration</span><span class="z-g">Structural bioinformatics</span><span class="z-i">Molecular docking</span><span class="z-i">Molecular dynamics simulation</span><span class="z-i">Virtual screening</span><span class="z-i">Protein structure prediction</span><span class="z-i"><em>De novo</em> protein design</span><span class="z-g">Computing</span><span class="z-i">Python</span><span class="z-i">R</span><span class="z-i">Bash</span><span class="z-i">SQL</span><span class="z-i">nf-core and Snakemake</span><span class="z-i">Git</span><span class="z-i">Streamlit and React interfaces</span><span class="z-i">Machine learning</span></span><span class="z-cp z-dup"><span class="z-i">Virology</span><span class="z-i">Viral genomics</span><span class="z-i">Comparative genomics</span><span class="z-i">Pangenomics</span><span class="z-i">Microbiome science</span><span class="z-i">Vaccine technology</span><span class="z-i">Machine learning for biology</span><span class="z-g">Laboratory</span><span class="z-i">Cell culture</span><span class="z-i">Virus culture and titration</span><span class="z-i">RT-qPCR</span><span class="z-i">Nuclear protein extraction</span><span class="z-i">Immunoprecipitation</span><span class="z-i">Western blotting</span><span class="z-i">RhoA activation assay</span><span class="z-i">Confocal microscopy</span><span class="z-i">Cryosectioning</span><span class="z-i">Murine and avian model handling</span><span class="z-g">Omics analysis</span><span class="z-i">Whole genome sequencing</span><span class="z-i">Single cell RNA sequencing</span><span class="z-i">Spatial transcriptomics</span><span class="z-i">Shotgun metagenomics</span><span class="z-i">Pangenomics</span><span class="z-i">Metabolomics</span><span class="z-i">Multi-omics integration</span><span class="z-g">Structural bioinformatics</span><span class="z-i">Molecular docking</span><span class="z-i">Molecular dynamics simulation</span><span class="z-i">Virtual screening</span><span class="z-i">Protein structure prediction</span><span class="z-i"><em>De novo</em> protein design</span><span class="z-g">Computing</span><span class="z-i">Python</span><span class="z-i">R</span><span class="z-i">Bash</span><span class="z-i">SQL</span><span class="z-i">nf-core and Snakemake</span><span class="z-i">Git</span><span class="z-i">Streamlit and React interfaces</span><span class="z-i">Machine learning</span></span></div></div><button class="z-pause" type="button" aria-pressed="false" aria-label="Pause the moving list of skills"></button></div>
 <div class="wrap"><div class="x-stats x-st-border y-four"><div class="x-stat"><b id="fRepos">93</b><span>public repositories on GitHub</span></div><div class="x-stat"><b id="fData">19</b><span>curated datasets on Hugging Face</span></div><div class="x-stat"><b id="fDay">70</b><span id="fDayK">consecutive days of Machine Learning for Biology</span></div><div class="x-stat"><b id="fDay2">70</b><span id="fDay2K">consecutive days of Immunology for Everybody</span></div></div></div>
+<section id="featured">
+  <div class="wrap">
+    <div class="head">
+      <h2>Featured work</h2>
+    </div>
+    <ol class="ml"><li><time datetime="2026-12-02">2 December 2026</time><span>Norecopa, Norway's national platform for the 3Rs, featured MouseBio_3D in its newsletter no. 7-2026. <a class="" href="https://norecopa.no/news/newsletters/7-2026/">Newsletter</a></span></li><li><time datetime="2026-12">As of December 2026</time><span>BioDiorama, a library of scientific illustrations, credits the living mouse of MouseBio_3D among its data sources. <a class="" href="https://biodiorama.com/privacy.html">Data credits</a></span></li><li><time datetime="2026-12">As of December 2026</time><span>The PhenoVoxel animal atlas of ClassTodo lists MouseBio_3D among the sources of its house mouse page. <a class="" href="https://classtodo.com/en/atlas/phenovoxel/?specimen=mus-musculus">House mouse page</a></span></li><li><time datetime="2026-08-26">26 August 2026</time><span>A bioRxiv preprint on multidrug resistance in <em>Klebsiella pneumoniae</em> cites my campylobacter_amr_phenotype_prediction repository, the analysis behind chapter 1 of <em>Machine Learning for Biology</em>, Predicting antibiotic resistance from a genome. <a class="" href="https://doi.org/10.64898/2026.08.25.747089">Preprint, note 32</a> <a class="" href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html">Chapter 1</a></span></li></ol>
+  </div>
+</section>
+
 <section id="about">
   <div class="wrap">
     <div class="head">
@@ -792,7 +840,7 @@ main > section:nth-of-type(odd){background:var(--sunken)}
     <div class="head">
       <h2>News</h2>
     </div>
-    <ol class="news"><li><time datetime="2026-11">November 2026</time><span>Developed <a href="https://qasim-hussain-code.github.io/MouseBio_3D/">MouseBio_3D</a>, a virtual laboratory mouse, with about 0.6 million impressions across LinkedIn since <a href="https://www.linkedin.com/posts/qasim--hussain_invivo-preclinicalresearch-laboratoryanimalscience-ugcPost-7525489867711991809-Aupt">the first post</a> on 9 November.</span></li><li><time datetime="2026-10">October 2026</time><span>Published the book <em>Machine Learning for Biology</em>, as a beta edition.</span></li><li><time datetime="2026-09">September 2026</time><span>Began the daily series <em>Immunology for Everybody</em>.</span></li><li><time datetime="2026-08">August 2026</time><span>Joined Mackay Memorial Hospital as a full-time Biomedical Research Assistant.</span></li><li><time datetime="2026-07">July 2026</time><span>Completed the MS in Animal Vaccine Technology at NPUST, with a final grade of 93.63 per cent.</span></li><li><time datetime="2026-06">June 2026</time><span>Received the Award for Graduate Students with Outstanding Research Performance, NPUST.</span></li><li><time datetime="2026-01">January 2026</time><span>Elected a scholar of the Chung Hwa Rotary Educational Foundation.</span></li></ol>
+    <ol class="news"><li><time datetime="2026-12">December 2026</time><span>MouseBio_3D was featured in the newsletter of <a href="https://norecopa.no/news/newsletters/7-2026/">Norecopa</a>, Norway's national platform for the 3Rs, and is credited as a source by BioDiorama and ClassTodo. See <a href="#featured">Featured work</a>.</span></li><li><time datetime="2026-11">November 2026</time><span>Developed <a href="https://qasim-hussain-code.github.io/MouseBio_3D/">MouseBio_3D</a>, a virtual laboratory mouse, with about 0.6 million impressions across LinkedIn since <a href="https://www.linkedin.com/posts/qasim--hussain_invivo-preclinicalresearch-laboratoryanimalscience-ugcPost-7525489867711991809-Aupt">the first post</a> on 9 November.</span></li><li><time datetime="2026-10">October 2026</time><span>Published the book <em>Machine Learning for Biology</em>, as a beta edition.</span></li><li><time datetime="2026-09">September 2026</time><span>Began the daily series <em>Immunology for Everybody</em>.</span></li><li><time datetime="2026-08">August 2026</time><span>Joined Mackay Memorial Hospital as a full-time Biomedical Research Assistant.</span></li><li><time datetime="2026-07">July 2026</time><span>Completed the MS in Animal Vaccine Technology at NPUST, with a final grade of 93.63 per cent.</span></li><li><time datetime="2026-06">June 2026</time><span>Received the Award for Graduate Students with Outstanding Research Performance, NPUST.</span></li><li><time datetime="2026-01">January 2026</time><span>Elected a scholar of the Chung Hwa Rotary Educational Foundation.</span></li></ol>
   </div>
 </section>
 
@@ -3986,11 +4034,39 @@ window.buildTwin=buildTwin;window.ask=ask;window.speak=speak;window.toYou=toYou;
     if(!pop.hidden&&!inside(pop)&&!inside(fab)&&!inside(greet))closeAsk(false);});
   greet.querySelector('.ask-gt').addEventListener('click',function(){openAsk();});
   greet.querySelector('.ask-gx').addEventListener('click',function(){quiet();fab.focus();});
+  function hint(){if(!pop.hidden)return;greet.hidden=false;fab.classList.add('hint');
+    setTimeout(function(){if(!greet.contains(document.activeElement)&&!greet.matches(':hover'))quiet();},15000);}
   setTimeout(function(){
-    if(!pop.hidden)return;greet.hidden=false;fab.classList.add('hint');
-    setTimeout(function(){if(!greet.contains(document.activeElement)&&!greet.matches(':hover'))quiet();},15000);
+    if(document.documentElement.classList.contains('touring')){document.addEventListener('tour:done',function(){setTimeout(hint,600);},{once:true});return;}
+    hint();
   },1500);
   pop.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a)closeAsk(false);});
+})();
+</script>
+<div id="tour" role="dialog" aria-modal="true" aria-label="Featured work, four mentions" hidden><div class="t-back"></div><div class="t-card"><div class="t-side"><p class="t-kick">Featured work</p><ol class="t-pills"><li><button type="button" aria-label="Mention 1 of 4">1</button></li><li><button type="button" aria-label="Mention 2 of 4">2</button></li><li><button type="button" aria-label="Mention 3 of 4">3</button></li><li><button type="button" aria-label="Mention 4 of 4">4</button></li></ol></div><div class="t-main"><div class="t-slide" data-i="0"><h2>Norecopa</h2><p class="t-when">2 December 2026</p><p class="t-what">Norecopa, Norway's national platform for the 3Rs, featured MouseBio_3D in its newsletter no. 7-2026.</p><p class="t-links"><a href="https://norecopa.no/news/newsletters/7-2026/" target="_blank" rel="noopener">Newsletter<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-slide" data-i="1"><h2>BioDiorama</h2><p class="t-when">As of December 2026</p><p class="t-what">BioDiorama, a library of scientific illustrations, credits the living mouse of MouseBio_3D among its data sources.</p><p class="t-links"><a href="https://biodiorama.com/privacy.html" target="_blank" rel="noopener">Data credits<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-slide" data-i="2"><h2>ClassTodo</h2><p class="t-when">As of December 2026</p><p class="t-what">The PhenoVoxel animal atlas of ClassTodo lists MouseBio_3D among the sources of its house mouse page.</p><p class="t-links"><a href="https://classtodo.com/en/atlas/phenovoxel/?specimen=mus-musculus" target="_blank" rel="noopener">House mouse page<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-slide" data-i="3"><h2>bioRxiv preprint</h2><p class="t-when">26 August 2026</p><p class="t-what">A bioRxiv preprint on multidrug resistance in <em>Klebsiella pneumoniae</em> cites my campylobacter_amr_phenotype_prediction repository, the analysis behind chapter 1 of <em>Machine Learning for Biology</em>, Predicting antibiotic resistance from a genome.</p><p class="t-links"><a href="https://doi.org/10.64898/2026.08.25.747089" target="_blank" rel="noopener">Preprint, note 32<span class="sr"> (opens in a new tab)</span></a> <a href="https://qasim-hussain-code.github.io/machine-learning-for-biology/chapter-1.html" target="_blank" rel="noopener">Chapter 1<span class="sr"> (opens in a new tab)</span></a></p></div><div class="t-nav"><span class="t-count" aria-live="polite"></span><button type="button" class="t-skip">Skip</button><button type="button" class="t-prev">Back</button><button type="button" class="t-next">Next</button></div></div></div></div><script>
+(function(){
+  var t=document.getElementById('tour');if(!t)return;
+  var slides=t.querySelectorAll('.t-slide'),pills=t.querySelectorAll('.t-pills button'),n=slides.length,i=0,
+      next=t.querySelector('.t-next'),prev=t.querySelector('.t-prev'),count=t.querySelector('.t-count'),before=null;
+  function show(k){i=k;slides.forEach(function(s,j){s.classList.toggle('on',j===k);});
+    pills.forEach(function(p,j){if(j===k)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current');p.classList.toggle('done',j<k);});
+    count.textContent=(k+1)+' of '+n;prev.hidden=k===0;next.textContent=k===n-1?'Enter the site':'Next';}
+  function close(){t.hidden=true;document.documentElement.style.overflow='';document.documentElement.classList.remove('touring');document.dispatchEvent(new Event('tour:done'));var top=document.getElementById('top')||document.body;
+    if(top.tabIndex<0)top.tabIndex=-1;top.focus({preventScroll:true});scrollTo(0,0);}
+  next.addEventListener('click',function(){if(i<n-1)show(i+1);else close();});
+  prev.addEventListener('click',function(){if(i>0)show(i-1);});
+  t.querySelector('.t-skip').addEventListener('click',close);
+  pills.forEach(function(p,j){p.addEventListener('click',function(){show(j);});});
+  t.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.key==='ArrowRight'&&i<n-1)show(i+1);if(e.key==='ArrowLeft'&&i>0)show(i-1);
+    if(e.key==='Tab'){var f=[].filter.call(t.querySelectorAll('button,a[href]'),function(x){return x.offsetParent!==null;});
+      if(!f.length)return;var a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+  show(0);
+  if(location.hash&&location.hash.length>1)return;
+  setTimeout(function(){t.hidden=false;document.documentElement.style.overflow='hidden';document.documentElement.classList.add('touring');
+    var g=document.querySelector('.ask-greet');if(g)g.hidden=true;next.focus();},1000);
 })();
 </script>
 </body>

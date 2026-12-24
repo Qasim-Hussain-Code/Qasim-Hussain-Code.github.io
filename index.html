@@ -527,6 +527,8 @@ header{border-bottom:1px solid #2B4C62}
 .x-about .serif{margin:0;font-size:clamp(17px,1.35vw,19px);line-height:1.75;max-width:72ch;color:var(--body)}
 .hero,.toc{display:none}
 .head h2::before{content:counter(sec,decimal-leading-zero);color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.16em;font-variant-caps:normal}
+/* About is not in the contents list, so it takes no number and the two agree */
+#about .head h2::before{content:none}
 .head h2::after{background:var(--accent);height:3px;width:44px;border-radius:2px}
 .x-hero{position:relative;overflow:hidden;background:#075985;color:#FFFFFF;
   --x-ink:#FFFFFF;--x-mute:#B5CDDA;--x-accent:#BAE6FD;--x-hl:#BAE6FD;--x-line:#397A9D;
